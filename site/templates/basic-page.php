@@ -46,6 +46,4 @@ $image = pageImage($page);
 		</div>
 	</article>
 
-	<?= component('card-grid', ['title' => 'In this section', 'items' => $page->children()]) ?>
-
 </main>

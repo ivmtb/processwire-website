@@ -39,8 +39,4 @@ $sections = $page->children();
 		</section>
 	<?php endif; ?>
 
-	<div id="sections">
-		<?= component('card-grid', ['items' => $sections]) ?>
-	</div>
-
 </main>
