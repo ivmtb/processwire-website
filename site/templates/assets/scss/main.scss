@@ -1,0 +1,21 @@
+// Site stylesheet, compiled by DartSass ($sass) into /site/templates/assets/css/main.css
+//
+// Bootstrap 6 is loaded from /site/templates/lib/bootstrap/ (load path "lib").
+// To override its !default variables or maps, add with():
+//
+//   @use "bootstrap/scss/bootstrap" with (
+//     $enable-shadows: false,
+//     $breakpoints: (xs: 0, sm: 576px, md: 768px, lg: 1024px, xl: 1280px),
+//   );
+//
+// See lib/bootstrap/scss/_config.scss and _theme.scss for what is available.
+//
+// Custom properties are prefixed after compiling: write var(--gap) here, it becomes
+// var(--bs-gap) in the CSS. In markup, use the prefixed name.
+
+@use "bootstrap/scss/bootstrap";
+
+// Site styles
+
+
+

@@ -11,3 +11,5 @@ $rm = $this->wire->modules->get('RockMigrations');
 //     'demo',
 //   ],
 // ]);
+
+$rm->installModule('DartSass');

@@ -1,64 +1,61 @@
-# AI Starter site profile – conventions
+# Site conventions
 
-This site was installed from ProcessWire’s `site-ai` profile. This file describes its
-structure and conventions for AI agents (and people) building on it. Follow these
-conventions unless the site owner asks otherwise. For the ProcessWire API itself, see
-`/AGENTS.md` in the installation root and the `API.md` files in `/wire/`.
+This site started from ProcessWire's `site-ai` profile and has since been restructured: layouts,
+Bootstrap 6 and SCSS compiled by the DartSass module. This file describes its structure and
+conventions for AI agents (and people) building on it. Follow these conventions unless the site
+owner asks otherwise. For the ProcessWire API itself, see `/AGENTS.md` in the installation root
+and the `API.md` files in `/wire/`.
 
-## Output strategy: Markup Regions
+Project skills in `/.agents/skills/` cover specific areas in depth:
+
+- `processwire-dart-sass`: styles, SCSS, Bootstrap 6 markup and JavaScript
+- `processwire-website`: site settings, the `/system/` page, option lists, menus
+- `processwire-migrations`: fields, templates, roles and permissions (schema changes)
+- `htmx-guidance`, `htmx-debugging`: htmx 4 (official skills shipped with htmx)
+
+## Output strategy: Markup Regions and layouts
 
 `/site/config.php` enables Markup Regions, with `/site/templates/_init.php` prepended and
 `/site/templates/_main.php` appended to every template file.
 
-- `_main.php` defines the complete HTML document.
-- A template file outputs only the regions it changes. An element with an `id` that
-  matches an element in `_main.php` replaces it. Use `pw-append`, `pw-prepend`,
-  `pw-before`, `pw-after` or `pw-remove` attributes to do otherwise.
+- `_main.php` includes a layout from `templates/layouts/`: the one named by `$page->layout`,
+  else `default`. `$page->layout` is a runtime property set in the template file
+  (`$page->layout = 'default';`), not a field.
+- The layout defines the complete HTML document and its regions.
+- A template file outputs only the regions it changes. An element with an `id` that matches
+  an element in the layout replaces it. Use `pw-append`, `pw-prepend`, `pw-before`,
+  `pw-after` or `pw-remove` attributes to do otherwise.
 - Do not output a full `<html>` document from a template file, and do not mix in another
   output strategy (such as delayed output with `$content` variables).
 - Docs: <https://processwire.com/docs/front-end/output/markup-regions/>
 
-Region ids defined in `_main.php`:
+Region ids defined in `layouts/default.php`:
 
 | id | Element | Default content |
 |---|---|---|
-| `html-head` | `<head>` | Meta tags, title, stylesheets, script |
+| `html-head` | `<head>` | Meta tags, title, main stylesheet, Bootstrap JS, htmx |
+| `head` | `<region>` | Empty: append page-specific tags here |
 | `html-body` | `<body>` | Entire body |
-| `site-header` | `<header>` | Site name and main navigation |
-| `site-nav` | `<nav>` | Homepage and its visible children |
-| `breadcrumbs` | `<nav>` | Parent page links (not on the homepage) |
-| `page-header` | `<header>` | `h1#headline` and the `summary` field (on the homepage, the summary is the headline) |
-| `headline` | `<h1>` | Page title; on the homepage, the `summary` (falls back to the title) |
-| `content` | `<div>` | The `body` field |
-| `site-footer` | `<footer>` | Copyright and edit link |
+| `content` | `<main>` | Empty: template files replace it |
 
-For example, to add stylesheet only on one template, output
-`<link rel="stylesheet" href="…" pw-append="html-head">` from that template file.
+With `?htmx=1` in the URL, `_main.php` includes no layout: the response is only what the
+template file rendered, for htmx requests that swap a region
+(`hx-get="/about/?htmx=1" hx-target="#content" hx-swap="outerHTML"`). Give region elements in
+template files the same tag as in the layout (`<main id="content">`), since an `outerHTML` swap
+puts the template's element in the page as it is.
 
-Link stylesheets and scripts through `$config->versionUrl($url, true)`, as `_main.php` does.
-It adds the file's modification time to the URL, so browsers fetch a file again after it
-changes rather than using a stale cached copy. Pass `true`: without it, outside debug mode the
-version is ProcessWire's core version, which doesn't change when the site's own files do.
+For example, to add a stylesheet or script on one template only, output
+`<link rel="stylesheet" href="…" pw-append="head">`.
 
-`_main.php` already outputs the page title and `summary` in `page-header`, and the `body` field in
-`content`, on every template. Do not repeat them in a template file: a hero section that outputs
-`$page->title` and `$page->summary` again gives the page two headlines and two copies of the
-summary. Output only what the regions don't already cover, and where a template needs a different
-header, replace the region (`<header id="page-header">…</header>`) or remove it
-(`<header id="page-header" pw-remove></header>`) instead of adding a second one.
+The layout has no header, navigation or footer yet, and no page title or `body` output: the
+template files decide what goes in `content`. A new layout goes in `layouts/<name>.php` and
+must keep the `html-head`, `head`, `html-body` and `content` ids.
 
-The home page's title is the site name, which `site-header` shows on every page and which ends
-each page's `<title>`. So on the homepage, `page-header` uses the home `summary` as the headline
-instead of the title, and does not repeat it below. Write the home `summary` as a short headline
-saying what the site offers, not as a description of the page, and set the home title to the
-site or business name.
+## Components
 
-The header and footer in `_main.php` are a starting point, not a fixed design. Adapt them to the
-site and its design direction, editing `_main.php` itself since they appear on every page: for
-example a centered name above the navigation for an editorial site, or a footer with contact
-details, opening hours and social links for a business. Keep the region ids, the skip link,
-`aria-current` on the current navigation item, and the site name linking to the homepage. Style
-the changes in `main.css` rather than `base.css`.
+`templates/components/<name>/view.php` (currently `navbar` and `footer`) and `component()` in
+`_func.php` are in progress: the views are empty and `component()` is not implemented yet.
+Ask the site owner how components should work before building on them.
 
 ## Files
 
@@ -66,15 +63,20 @@ the changes in `main.css` rather than `base.css`.
 |---|---|
 | `templates/_init.php` | Prepended to template files. Shared variables (`$home`). Included on every render, so never declare functions here. |
 | `templates/_func.php` | Shared functions, included once from `_init.php`. |
-| `templates/_main.php` | Document shell and region definitions. |
-| `templates/home.php` | Homepage template file. |
-| `templates/basic-page.php` | Basic page template file. |
-| `templates/styles/base.css` | Foundation stylesheet. Avoid editing; see CSS below. |
-| `templates/styles/main.css` | Site design tokens and components. |
-| `templates/scripts/main.js` | Site scripts, loaded with `defer`. |
+| `templates/_main.php` | Includes the layout. |
+| `templates/layouts/default.php` | Document shell, region definitions, stylesheet and script tags. |
+| `templates/home.php`, `templates/basic-page.php` | Template files. |
+| `templates/components/` | Components (in progress, see above). |
+| `templates/assets/scss/main.scss` | Site styles and Bootstrap configuration. Edit this. |
+| `templates/assets/css/main.css` | Compiled from `main.scss`, committed. Never edit by hand. |
+| `templates/assets/js/` | Site scripts. |
+| `templates/assets/images/` | Site images (logos, icons, backgrounds), not content images. |
+| `templates/lib/bootstrap/` | Bootstrap 6.0.0-alpha.2: Sass source and JS bundle. Never edit. |
+| `templates/lib/htmx/` | htmx 4.0.2 (`VERSION`). Never edit. Extensions come from the same npm package (`dist/ext/`). |
 | `templates/admin.php` | Admin controller. Admin-only hooks go above the `require`. |
 | `classes/HomePage.php`, `classes/BasicPagePage.php` | Custom Page classes. |
 | `init.php`, `ready.php` | Site-wide hooks and bootstrap code. |
+| `migrate.php` | RockMigrations entry point (installs site modules such as DartSass). |
 
 ## Fields and templates
 
@@ -87,7 +89,8 @@ the changes in `main.css` rather than `base.css`.
 
 Templates `home` and `basic-page` both use `title`, `summary`, `body` and `image`.
 
-When creating fields:
+Make schema changes with migrations (`processwire-migrations` skill), not in the admin. When
+creating fields:
 
 - Use `InputfieldTinyMCE` with `contentType` 1 for rich text. Never CKEditor.
 - Add `TextformatterEntities` to plain text fields that are output in markup.
@@ -102,24 +105,39 @@ class `BlogPostPage` in `/site/classes/BlogPostPage.php` when that file exists. 
 classes extend `Page` and should document their fields with `@property` annotations.
 Put logic specific to a template’s pages in its Page class rather than in template files.
 
-## CSS
+## Styles: Bootstrap 6 and SCSS
 
-- `base.css` is the foundation: reset, typography, layout primitives, site structure,
-  `.prose` for rich text, and basic components. Everything in it uses design tokens
-  (CSS custom properties).
-- `main.css` loads after it. Give a site its own look by overriding tokens in `main.css`
-  (colors, fonts, type scale, spacing, radius, widths), then add components below them.
-- Layout primitives: `.container` (centered column), `.stack` (vertical spacing, set
-  `--stack-space`), `.cluster` (wrapping row, `--cluster-space`), `.grid` / `.card-grid`
-  (responsive columns, `--grid-min`, `--grid-space`).
-- Components: `.card`, `.card-title`, `.button`, `.subnav`, `.page-image`, `.skip-link`,
-  `.visually-hidden`.
-- No CSS framework or build step is required. Keep pages usable at narrow and wide widths.
+Details and Bootstrap 5 → 6 renames: `processwire-dart-sass` skill. In short:
+
+- Styles are SCSS in `templates/assets/scss/`, compiled by the DartSass module (`$sass`) with
+  the Dart Sass binary into `assets/css/main.css`. In debug mode the CSS rebuilds on the next
+  request after a change; commit the compiled file with the SCSS.
+- Bootstrap 6 (alpha) is the framework. Configure it through `with()` on its `@use` in
+  `main.scss`, and override styles below it. Never edit `lib/bootstrap/`.
+- Bootstrap 6 is not Bootstrap 5: many classes were renamed (`.md:d-none`,
+  `.btn-solid theme-primary`, `.dialog`, `.drawer`, `.menu`). Check that a class exists in
+  `assets/css/main.css` before using it.
+- All custom properties in the output get the `bs-` prefix. In SCSS write `var(--gap)`; in
+  markup write `style="--bs-gap: 1rem"`.
+- Use the Sass module system (`@use`, `@forward`), never `@import`. No scssphp, Node, npm,
+  PostCSS or CDN copies.
+- Link other assets through `$config->versionUrl($url, true)`, so browsers fetch a file again
+  after it changes. `$sass->compile()` already adds a version to the stylesheet URL.
+- Keep pages usable at narrow and wide widths. Bootstrap 6 supports Chrome/Edge 138,
+  Firefox 147 and Safari 26 and up, so modern CSS needs no fallbacks.
 
 ## JavaScript
 
-Vanilla JavaScript in `scripts/main.js`, loaded with `defer`. Enhance progressively:
-every page must work without JavaScript.
+- Bootstrap's JS is loaded as an ES module (`lib/bootstrap/js/bootstrap.bundle.min.js`). Its
+  components work through `data-bs-*` attributes (`data-bs-toggle="dialog"`, `"drawer"`,
+  `"menu"`, …) and need no setup code. There is no jQuery.
+- htmx 4 is loaded on every page (`lib/htmx/htmx.min.js`, global `htmx`). It is htmx 4, not 2:
+  inheritance needs `:inherited`, events are named `htmx:before:request` and so on, and
+  4xx/5xx responses are swapped. Follow the `htmx-guidance` skill, not memory of htmx 2. The
+  admin's Menu Manager uses its own htmx 2 copy (`site/modules/Website/assets/`); don't mix them.
+- Site scripts go in `templates/assets/js/`, as vanilla JavaScript loaded with
+  `type="module"`.
+- Enhance progressively: content must stay readable without JavaScript.
 
 ## Hooks
 
@@ -140,25 +158,13 @@ every page must work without JavaScript.
 
 ## Images
 
-Image fields may be empty. Always output images through `siteImage()` in `_func.php`,
-never with direct `<img>` markup, so a missing image never causes errors, warnings or
-broken `<img>` elements:
+Image fields may be empty. Check before output, so a missing image never causes errors,
+warnings or a broken `<img>`:
 
 ```php
-<?= siteImage($page->image, 1200, 'page-image') ?>
+<?php if ($page->image): ?>
+	<img src="<?= $page->image->width(1200)->url ?>" alt="<?= $page->image->description ?>" class="img-fluid">
+<?php endif ?>
 ```
 
-`siteImage()` returns a `<figure>` for a `Pageimage` (or the first image of a
-`Pageimages`). When there is no image, it returns a placeholder `<figure>` with the same
-class plus `image-placeholder`: a blurred, token-colored area with an "Image" label, so
-site owners can see where to add images. Placeholders are controlled by
-`$config->siteImagePlaceholders` in `/site/config.php`:
-
-- `true`: show placeholders to everyone (default for a new site)
-- `'editors'`: show only to users who can edit the page
-- `false`: never show them (`siteImage()` returns a blank string)
-
-Design layouts to look right both with images and with placeholders. When placeholders are
-disabled, image areas collapse, so layouts must also work without the image element.
-Placeholders use a 3:2 aspect ratio; set `--placeholder-ratio` on the figure's class to
-change it (e.g. `.hero { --placeholder-ratio: 16 / 9; }`).
+Design layouts to work both with and without the image.
