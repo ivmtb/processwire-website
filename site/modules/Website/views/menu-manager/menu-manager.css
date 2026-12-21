@@ -1,0 +1,352 @@
+/**
+ * Menu Manager (ProcessMenuManager)
+ *
+ * WordPress-style item boxes in nested lists. Colors come from the admin theme's
+ * custom properties (with fallbacks), so it follows the theme and its dark mode.
+ */
+#MenuManager,
+#MenuManagerModal {
+	--mm-border: var(--pw-border-color, #e2e5e8);
+	--mm-muted: var(--pw-muted-color, #8d939e);
+	--mm-main: var(--pw-main-color, #eb1d61);
+	--mm-box: var(--pw-inputs-background, #fff);
+	--mm-hover: var(--pw-blocks-background, #f6f7f8);
+	--mm-text: var(--pw-text-color, #354b60);
+	--mm-radius: var(--pw-input-radius, 4px);
+	--mm-line: var(--pw-border-color, #d5d9de);
+	--mm-tint: color-mix(in srgb, var(--mm-main) 6%, transparent);
+	--mm-gap: 6px;        /* space between rows */
+	--mm-row-mid: 24px;   /* vertical middle of a row, where branch lines meet it */
+	--mm-trunk: 20px;     /* sub list line: under the parent's drag handle */
+	--mm-branch: 12px;    /* line from the trunk to an item */
+}
+
+.MenuManagerTabs {
+	margin-bottom: 0 !important;
+}
+
+.MenuManagerPanel {
+	padding-top: 1.25rem;
+}
+
+/* ─── Toolbar ─────────────────────────────────────────────────────── */
+
+.MenuManagerToolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+/* ─── Nested list ─────────────────────────────────────────────────── */
+
+.MenuManagerList {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.MenuManagerTree > .MenuManagerList {
+	max-width: 960px;
+}
+
+/*
+ * Tree lines: a sub list starts under its parent's drag handle; each item has a vertical
+ * line (::before, ends at the row middle for the last item) and a branch to its row
+ * (::after). 1px, in the theme's border color.
+ */
+.MenuManagerList .MenuManagerList {
+	margin-left: var(--mm-trunk);
+	padding-left: var(--mm-branch);
+	min-height: 4px; /* empty lists stay droppable (SortableJS emptyInsertThreshold) */
+	border-radius: var(--mm-radius);
+	transition: background-color 0.15s;
+}
+
+.MenuManagerList .MenuManagerList > .MenuManagerItem {
+	position: relative;
+}
+
+.MenuManagerList .MenuManagerList > .MenuManagerItem::before,
+.MenuManagerList .MenuManagerList > .MenuManagerItem::after {
+	content: "";
+	position: absolute;
+	left: calc(var(--mm-branch) * -1);
+	border: 0 solid var(--mm-line);
+	pointer-events: none;
+	transition: border-color 0.15s;
+}
+
+.MenuManagerList .MenuManagerList > .MenuManagerItem::before {
+	top: calc(var(--mm-gap) * -1);
+	bottom: 0;
+	border-left-width: 1px;
+}
+
+.MenuManagerList .MenuManagerList > .MenuManagerItem:last-child::before {
+	bottom: auto;
+	height: calc(var(--mm-gap) + var(--mm-row-mid));
+}
+
+.MenuManagerList .MenuManagerList > .MenuManagerItem::after {
+	top: var(--mm-row-mid);
+	width: calc(var(--mm-branch) - 2px);
+	border-top-width: 1px;
+}
+
+/* while dragging: no lines or outlines, only the placeholder shows where the item goes;
+   empty sub lists open a little so items can be dropped into them */
+.MenuManagerMenu.is-sorting .MenuManagerList .MenuManagerList > .MenuManagerItem::before,
+.MenuManagerMenu.is-sorting .MenuManagerList .MenuManagerList > .MenuManagerItem::after {
+	border-color: transparent;
+}
+
+.MenuManagerMenu.is-sorting .MenuManagerList .MenuManagerList:empty {
+	min-height: 12px;
+}
+
+.MenuManagerItem {
+	margin: 0;
+}
+
+.MenuManagerRow {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin: 0 0 var(--mm-gap);
+	padding: 0.55rem 0.75rem;
+	min-height: calc(var(--mm-row-mid) * 2);
+	box-sizing: border-box;
+	background: var(--mm-box);
+	border: 1px solid var(--mm-border);
+	border-radius: var(--mm-radius);
+	color: var(--mm-text);
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.MenuManagerRow:hover {
+	border-color: var(--mm-muted);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.MenuManagerHandle {
+	cursor: grab;
+	color: var(--mm-muted);
+	padding: 0.2rem;
+	touch-action: none;
+}
+
+.MenuManagerHandle:active {
+	cursor: grabbing;
+}
+
+.MenuManagerToolbarGroup {
+	display: flex;
+	gap: 0.5rem;
+}
+
+/* ─── Collapse toggle ─────────────────────────────────────────────── */
+
+.MenuManagerToggle {
+	flex: none;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--mm-radius);
+	background: none;
+	color: var(--mm-muted);
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+button.MenuManagerToggle:hover,
+button.MenuManagerToggle:focus-visible {
+	background: var(--mm-hover);
+	color: var(--mm-text);
+}
+
+.MenuManagerToggle .fa {
+	transition: transform 0.15s;
+}
+
+.MenuManagerItem.is-collapsed > .MenuManagerRow .MenuManagerToggle .fa {
+	transform: rotate(-90deg);
+}
+
+.MenuManagerItem.is-collapsed > .MenuManagerList {
+	display: none;
+}
+
+.MenuManagerTitle {
+	font: inherit;
+	font-weight: 600;
+	color: var(--mm-text);
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+	text-align: left;
+}
+
+button.MenuManagerTitle:hover,
+button.MenuManagerTitle:focus-visible {
+	color: var(--mm-main);
+	text-decoration: underline;
+}
+
+.MenuManagerCount {
+	font-size: 0.7rem;
+	min-width: 18px;
+	height: 18px;
+}
+
+.MenuManagerTarget {
+	flex: 1;
+	min-width: 0;
+	color: var(--mm-muted);
+	font-size: 0.85rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.MenuManagerRow .uk-label {
+	font-size: 0.7rem;
+	text-transform: none;
+	white-space: nowrap;
+}
+
+.MenuManagerLabelPage {
+	background: var(--mm-hover);
+	color: var(--mm-text);
+	border: 1px solid var(--mm-border);
+}
+
+.MenuManagerLabelExternal {
+	background: transparent;
+	color: var(--mm-main);
+	border: 1px solid var(--mm-main);
+}
+
+.MenuManagerActions {
+	display: flex;
+	gap: 0.25rem;
+}
+
+.MenuManagerActions .uk-icon-button {
+	width: 30px;
+	height: 30px;
+	border: 0;
+	cursor: pointer;
+}
+
+.MenuManagerDanger:hover {
+	background: var(--pw-alert-danger, #fde8e8);
+	color: var(--pw-error-inline-text-color, #c00);
+}
+
+/* hidden (unpublished) items */
+.MenuManagerItem.is-hidden > .MenuManagerRow {
+	border-style: dashed;
+	opacity: 0.7;
+}
+
+.MenuManagerItem.is-hidden > .MenuManagerRow .MenuManagerTitle {
+	text-decoration: line-through;
+}
+
+/* ─── Dragging (SortableJS classes) ───────────────────────────────── */
+
+/* placeholder at the drop spot (SortableJS ghost): an empty, tinted row with a label */
+.MenuManagerRow {
+	position: relative;
+}
+
+.MenuManagerItem.is-ghost > .MenuManagerRow {
+	background: var(--mm-tint);
+	border: 1px solid color-mix(in srgb, var(--mm-main) 35%, transparent);
+	box-shadow: none;
+}
+
+.MenuManagerItem.is-ghost > .MenuManagerRow > * {
+	visibility: hidden;
+}
+
+.MenuManagerItem.is-ghost > .MenuManagerRow::before {
+	content: attr(data-drop);
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.85rem;
+	color: var(--mm-main);
+}
+
+/* the ghost's own sub items are not shown at the drop spot */
+.MenuManagerItem.is-ghost > .MenuManagerList {
+	display: none;
+}
+
+
+.MenuManagerItem.is-drag > .MenuManagerRow {
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.MenuManagerMenu.is-sorting .MenuManagerActions {
+	visibility: hidden;
+}
+
+.MenuManagerHelp {
+	margin-top: 1rem;
+}
+
+/* ─── Modal ───────────────────────────────────────────────────────── */
+
+#MenuManagerModalDialog,
+#MenuManagerModalDialog .uk-modal-header,
+#MenuManagerModalDialog .uk-modal-body,
+#MenuManagerModalDialog .uk-modal-footer {
+	background: #fff;
+}
+
+#MenuManagerModalDialog .uk-modal-header {
+	padding-top: 18px;
+	padding-bottom: 14px;
+}
+
+#MenuManagerModalDialog .uk-modal-title {
+	font-size: 1.15rem;
+	font-weight: 600;
+	line-height: 1.4;
+	margin: 0;
+}
+
+#MenuManagerModalDialog .uk-modal-body > .uk-margin:first-child {
+	margin-top: 0;
+}
+
+.MenuManagerFieldError {
+	font-size: 0.85rem;
+	margin-top: 4px !important;
+}
+
+.MenuManagerModalFooter {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+	.MenuManagerTarget {
+		display: none;
+	}
+	#MenuManager {
+		--mm-trunk: 14px;
+		--mm-branch: 8px;
+	}
+}

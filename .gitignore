@@ -1,0 +1,50 @@
+# ProcessWire runtime assets (generated / environment-specific)
+/site/assets/active.php
+/site/assets/installed.php
+/site/assets/backups/
+/site/assets/cache/
+/site/assets/files/
+/site/assets/logs/
+/site/assets/sessions/
+/site/assets/database/
+/site/assets/ProCache-*/
+/site/assets/pwpc-*/
+
+# Local config overrides
+/site/config-dev.php
+/site/config-local.php
+
+# Composer
+/vendor/
+/site/vendor/
+
+# Node / frontend tooling
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.vite/
+
+# DDEV local data (DDEV manages its own .ddev/.gitignore for generated files)
+/.ddev/db_snapshots/
+/.ddev/config.local.yaml
+/.ddev/.env
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Database dumps
+*.sql
+*.sql.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Claude Code local settings
+.claude/settings.local.json
