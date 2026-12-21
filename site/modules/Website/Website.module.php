@@ -17,6 +17,9 @@
  * $website->options('link-type');  // option records (key, value) of an option list
  * ~~~~~
  *
+ * Actions: a request to /actions/{name}/ runs /site/templates/actions/{name}.php, for form
+ * submissions, webhooks and other endpoints that need no page (see executeAction()).
+ *
  * Copyright 2026 by Ivan Milincic
  *
  */
@@ -51,6 +54,9 @@ class Website extends WireData implements Module {
 	const field_link_url = 'link_url';
 	const field_new_tab = 'new_tab';
 
+	/** URL prefix of actions, and their folder in /site/templates/ */
+	const actionsName = 'actions';
+
 	/** Permission for the Website admin menu (migrations/permissions/) */
 	const permission = 'website-settings';
 
@@ -74,6 +80,49 @@ class Website extends WireData implements Module {
 		$this->wire('website', $this);
 		// page classes of this module's templates (MenuItemPage)
 		$this->wire()->classLoader->addNamespace('ProcessWire', __DIR__ . '/classes/');
+	}
+
+	public function ready(): void {
+		$this->addHook('/' . self::actionsName . '/{action}/?', $this, 'executeAction');
+	}
+
+	/**
+	 * Run an action: /actions/{name}/ runs /site/templates/actions/{name}.php
+	 *
+	 * Names are lowercase letters, digits and dashes, so files that start with an
+	 * underscore (e.g. actions/_helpers.php) can hold shared code but can't be requested.
+	 *
+	 * The action file gets all API variables ($input, $sanitizer, $session, ...), the
+	 * functions in _func.php, and $event (the HookEvent). What it returns decides the response:
+	 *
+	 * - array: sent as JSON
+	 * - Page: that page is rendered
+	 * - string: sent as is
+	 * - false: 404
+	 * - nothing: whatever the file output (or a redirect it made) is the response
+	 *
+	 * @param HookEvent $event URL hook event, with the action name in arguments('action')
+	 * @return array|string|bool|Page
+	 *
+	 */
+	public function executeAction(HookEvent $event): mixed {
+		$name = (string) $event->arguments('action');
+		if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $name)) return false;
+
+		$templates = $this->wire()->config->paths->templates;
+		$file = $templates . self::actionsName . "/$name.php";
+		if (!is_file($file)) return false;
+
+		include_once($templates . '_func.php');
+
+		$result = (static function(string $__file, HookEvent $event) {
+			extract($event->wire('all')->getArray());
+			return include($__file);
+		})($file, $event);
+
+		// include() returns 1 when the file has no return statement
+		if ($result === 1 || $result === null) return true;
+		return $result;
 	}
 
 	/**
