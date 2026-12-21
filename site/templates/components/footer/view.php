@@ -5,8 +5,9 @@ namespace ProcessWire;
 /**
  * Component: footer
  *
- * Site name, menu from the Menu Manager and copyright. Top-level items with children
- * become columns (heading + links); items without children are listed together.
+ * One row: site name, menu links inline, copyright. Wraps on small screens.
+ * Only top-level menu items are shown; an item without a link of its own is replaced
+ * by its sub items.
  *
  * ~~~~~
  * <?= component('footer') ?>
@@ -25,53 +26,37 @@ $menu = $website->menu($props['menu'] ?? 'footer');
 $home = $pages->get('/');
 $siteName = $website->setting(Website::field_site_name) ?: 'Logo';
 
-$links = [];   // top-level items without children
-$columns = []; // top-level items with children
+$links = [];
 if ($menu->id) {
 	foreach ($menu->children() as $item) {
 		if (!$item instanceof MenuItemPage) continue;
-		if ($item->numChildren(true)) {
-			$columns[] = $item;
-		} else if ($item->href() !== '') {
+		if ($item->href() !== '') {
 			$links[] = $item;
+			continue;
+		}
+		foreach ($item->children() as $child) {
+			if ($child instanceof MenuItemPage && $child->href() !== '') $links[] = $child;
 		}
 	}
 }
 
-$a = static fn(MenuItemPage $item): string =>
-	"<a class='fg-2 text-decoration-none' href='{$item->href()}'{$item->targetAttr()}>{$item->label()}</a>";
-
 ?>
 <footer class="border-top mt-auto py-4">
-	<div class="container">
-		<div class="d-flex flex-wrap justify-content-between gap-2">
+	<div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
 
-			<div>
-				<a class="fw-semibold text-decoration-none" href="<?= $home->url ?>"><?= $siteName ?></a>
-				<?php if ($links): ?>
-					<ul class="list-unstyled mb-0 mt-3">
-						<?php foreach ($links as $item): ?>
-							<li class="mb-2"><?= $a($item) ?></li>
-						<?php endforeach; ?>
-					</ul>
-				<?php endif; ?>
-			</div>
+		<a class="fw-semibold text-decoration-none" href="<?= $home->url ?>"><?= $siteName ?></a>
 
-			<?php foreach ($columns as $column): ?>
-				<div>
-					<div class="fw-semibold"><?= $column->href() !== '' ? $a($column) : $column->label() ?></div>
-					<ul class="list-unstyled mb-0 mt-3">
-						<?php foreach ($column->children() as $item): ?>
-							<?php if ($item instanceof MenuItemPage && $item->href() !== ''): ?>
-								<li class="mb-2"><?= $a($item) ?></li>
-							<?php endif; ?>
-						<?php endforeach; ?>
-					</ul>
-				</div>
-			<?php endforeach; ?>
+		<?php if ($links): ?>
+			<nav aria-label="Footer">
+				<ul class="list-unstyled d-flex flex-wrap gap-3 mb-0">
+					<?php foreach ($links as $item): ?>
+						<li><a class="fg-2 text-decoration-none" href="<?= $item->href() ?>"<?= $item->targetAttr() ?>><?= $item->label() ?></a></li>
+					<?php endforeach; ?>
+				</ul>
+			</nav>
+		<?php endif; ?>
 
-		</div>
+		<p class="small fg-2 mb-0">&copy; <?= date('Y') ?> <?= $siteName ?></p>
 
-		<p class="small fg-2 mb-0 mt-3">&copy; <?= date('Y') ?> <?= $siteName ?></p>
 	</div>
 </footer>

@@ -99,7 +99,7 @@ $dropdown = static function (MenuItemPage $parent) use (&$dropdown, $visible, $l
 
 			<div class="drawer-body flex-column lg:flex-row lg:align-items-center">
 				<?php if ($menu->id): ?>
-					<ul class="nav navbar-nav flex-column lg:flex-row">
+					<ul class="nav navbar-nav flex-column lg:flex-row lg:ms-auto">
 						<?php foreach ($visible($menu) as $item): ?>
 							<li class="nav-item">
 								<?php if ($visible($item)): ?>
@@ -117,7 +117,7 @@ $dropdown = static function (MenuItemPage $parent) use (&$dropdown, $visible, $l
 				<?php endif; ?>
 
 				<?php if (!empty($cta['label']) && !empty($cta['url'])): ?>
-					<a class="btn btn-solid theme-primary mt-3 lg:mt-0 lg:ms-auto" href="<?= $sanitizer->entities($cta['url']) ?>"<?= !empty($cta['newTab']) ? " target='_blank' rel='noopener'" : '' ?>>
+					<a class="btn btn-solid theme-primary mt-3 lg:mt-0 lg:ms-3" href="<?= $sanitizer->entities($cta['url']) ?>"<?= !empty($cta['newTab']) ? " target='_blank' rel='noopener'" : '' ?>>
 						<?= $sanitizer->entities($cta['label']) ?>
 					</a>
 				<?php endif; ?>
