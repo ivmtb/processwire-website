@@ -15,7 +15,30 @@
 
 @use "bootstrap/scss/bootstrap";
 
+// Light mode only: Bootstrap follows the OS preference (color-scheme: light dark), which
+// makes every light-dark() token turn dark. Pin it to light, including the shadow
+// strength that Bootstrap raises in a prefers-color-scheme: dark media query.
+:root,
+:host {
+  color-scheme: light;
+  --shadow-strength: 1;
+}
+
 // Site styles
+
+// Navbar dropdown toggles (components/navbar): chevron flips while the menu is open
+.nav-chevron {
+	flex-shrink: 0;
+	transition: transform .15s ease-in-out;
+
+	[aria-expanded="true"] > & {
+		transform: rotate(180deg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+}
 
 
 
