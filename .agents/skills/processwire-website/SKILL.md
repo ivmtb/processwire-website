@@ -158,6 +158,15 @@ $rm->setFieldData('button_style', [
 - New menu-item fields: field file + `migrations/templates/menu-item.php`, an accessor in
   `MenuItemPage` if output needs logic, and a `@property` line in its docblock.
 
+## 4. XML sitemap
+
+- `/sitemap.xml` is output by `classes/WebsiteSitemap.php` (URL hook in `Website::ready()`): pages
+  a guest can view, not hidden, with a template file; one entry per language with `hreflang`
+  alternates. New templates are included automatically.
+- Leave pages out (e.g. those set to `noindex` in `$page->metaTags`) with an after-hook on
+  `WebsiteSitemap::includesPage` in `site/ready.php` that returns false.
+- URLs and codes must match the hreflang tags in `components/global/meta.php`: change both.
+
 ## Rules
 
 - Content that is not a front-end page (settings, options, menus, key/value data) goes under

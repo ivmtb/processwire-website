@@ -20,6 +20,8 @@
  * Actions: a request to /actions/{name}/ runs /site/templates/actions/{name}.php, for form
  * submissions, webhooks and other endpoints that need no page (see executeAction()).
  *
+ * Sitemap: /sitemap.xml lists the public pages in all languages (see WebsiteSitemap).
+ *
  * Copyright 2026 by Ivan Milincic
  *
  */
@@ -82,12 +84,13 @@ class Website extends WireData implements Module {
 
 	public function init(): void {
 		$this->wire('website', $this);
-		// page classes of this module's templates (MenuItemPage)
+		// page classes of this module's templates (MenuItemPage), and WebsiteSitemap
 		$this->wire()->classLoader->addNamespace('ProcessWire', __DIR__ . '/classes/');
 	}
 
 	public function ready(): void {
 		$this->addHook('/' . self::actionsName . '/{action}/?', $this, 'executeAction');
+		$this->addHook('/sitemap.xml', $this, 'hookSitemap');
 		$this->addHookAfter('Pages::added, Pages::moved, Pages::sorted', $this, 'hookKeepSystemPageLast');
 	}
 
@@ -193,6 +196,17 @@ class Website extends WireData implements Module {
 		// include() returns 1 when the file has no return statement
 		if ($result === 1 || $result === null) return true;
 		return $result;
+	}
+
+	/**
+	 * Output /sitemap.xml
+	 *
+	 */
+	protected function hookSitemap(HookEvent $event): string {
+		/** @var WebsiteSitemap $sitemap */
+		$sitemap = $this->wire(new WebsiteSitemap());
+		header('Content-Type: application/xml; charset=utf-8');
+		return $sitemap->render();
 	}
 
 	/**

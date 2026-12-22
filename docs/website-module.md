@@ -1,6 +1,6 @@
 # Website module
 
-`site/modules/Website/` holds everything site-wide that isn't a front-end page: site settings, option lists, menus and key/value data. It also routes [actions](actions.md).
+`site/modules/Website/` holds everything site-wide that isn't a front-end page: site settings, option lists, menus and key/value data. It also routes [actions](actions.md) and outputs the [XML sitemap](#xml-sitemap).
 
 ```
 site/modules/Website/
@@ -8,6 +8,7 @@ site/modules/Website/
 ├── ProcessWebsite.module.php   admin: Website menu and Settings
 ├── ProcessMenuManager.module.php  admin: Menu Manager
 ├── classes/MenuItemPage.php    page class for menu items
+├── classes/WebsiteSitemap.php  /sitemap.xml
 ├── migrations/                 fields, templates, permissions, afterData.php
 ├── views/menu-manager/         Menu Manager markup, JS and CSS
 └── assets/                     vendored htmx and SortableJS for the admin
@@ -92,6 +93,23 @@ Use records for small key/value data. Create a dedicated template only when page
 ## Actions router
 
 The module also registers the `/actions/{name}/` URL hook and runs `site/templates/actions/{name}.php` (`Website::executeAction()`). See [Actions](actions.md).
+
+## XML sitemap
+
+`/sitemap.xml` (`classes/WebsiteSitemap.php`) lists every page that a guest can view, except hidden pages, the 404 page and pages whose template has no template file. It is built on each request, so it's always current.
+
+With `LanguageSupportPageNames` and two or more languages, each language version of a page has its own entry, and every entry lists all versions as `hreflang` alternates plus `x-default` (the default language). A language is left out for a page when it isn't active on that page, or when it has no URL of its own. That's the case for the homepage until it has a name in that language: set it to the language code (`de`) in the homepage's settings. The codes come from `languageCode()`, as described in [Layouts](layouts.md#meta-tags).
+
+A page set to `noindex` through `$page->metaTags` is still listed, because that's only known while the page renders. Leave such pages out with a hook in `site/ready.php`:
+
+```php
+$wire->addHookAfter('WebsiteSitemap::includesPage', function(HookEvent $event) {
+	$page = $event->arguments(0);
+	if($page->template->name === 'search') $event->return = false;
+});
+```
+
+To announce the sitemap to search engines, submit it in their webmaster tools or add a `robots.txt` to the site's root folder with the line `Sitemap: https://example.com/sitemap.xml`. A sitemap may hold up to 50,000 URLs; larger sites need to split it.
 
 ## Admin
 
