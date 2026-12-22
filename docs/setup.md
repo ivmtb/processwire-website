@@ -17,18 +17,22 @@ The script asks for the admin password. After that the site runs at `https://my-
 3. Writes new salts, the database file name, the host name and the install date to `site/config.php`.
 4. Sets the admin password and runs the migrations.
 5. Checks that `/` and `/admin/` load.
+6. Deletes the starter's git history and commits everything to a new repository, on the branch `main`.
+
+Git is only reset when `origin` is the starter repository and there are no commits or stashes of your own. If the starter repository moves, change `starter_repo` in `setup.sh`.
 
 It stops when the project already has a database. When a step fails it removes the new database, so you can run it again.
 
 ## Afterwards
 
-The clone still points to the starter repository. Give the project its own before you push:
+Add the project's own remote:
 
 ```bash
-git remote set-url origin <new repository>
+git remote add origin <new repository>
+git push -u origin main
 ```
 
-Commit the changes to `.ddev/config.yaml` and `site/config.php`. The config contains the project's salts, so keep the repository private.
+The config contains the project's salts, so keep the repository private.
 
 ## Updating the starter database
 
