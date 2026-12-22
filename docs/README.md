@@ -13,6 +13,7 @@ How the front end of this ProcessWire site is put together. ProcessWire's own do
 | [Styles](styles.md) | Changing colors and fonts, how SCSS is compiled with Dart Sass, deploying styles to production |
 | [Actions](actions.md) | Form handlers and endpoints at `/actions/{name}/` |
 | [Menus](menus.md) | Managing menus in the admin and rendering them on the front end |
+| [Page cache](cache.md) | Serving pages as static files, what clears them, the `.htaccess` block |
 | [Website module](website-module.md) | System page, site settings, option lists, generic templates, the actions router, the XML sitemap |
 
 ## How a page is rendered

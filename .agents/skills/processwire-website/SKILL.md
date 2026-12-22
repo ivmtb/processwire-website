@@ -167,6 +167,15 @@ $rm->setFieldData('button_style', [
   `WebsiteSitemap::includesPage` in `site/ready.php` that returns false.
 - URLs and codes must match the hreflang tags in `components/global/meta.php`: change both.
 
+## 5. Page cache
+
+- Optional module `WebsiteCache.module.php`: saves guest pages as static files that Apache serves
+  without PHP. Inactive in debug mode. Read `docs/cache.md` before changing it.
+- `requestFile()` and the rules in `views/website-cache/htaccess.txt` must match. After changing
+  the rules, update the same section in the root `.htaccess`.
+- Output that differs per visitor (session, cookies) must not end up in a cached page: exclude the
+  template, load it with htmx, or hook `WebsiteCache::isCacheable`.
+
 ## Rules
 
 - Content that is not a front-end page (settings, options, menus, key/value data) goes under

@@ -7,6 +7,7 @@ site/modules/Website/
 ├── Website.module.php          autoload module, API variable $website
 ├── ProcessWebsite.module.php   admin: Website menu and Settings
 ├── ProcessMenuManager.module.php  admin: Menu Manager
+├── WebsiteCache.module.php    optional: static page cache, see cache.md
 ├── classes/MenuItemPage.php    page class for menu items
 ├── classes/WebsiteSitemap.php  /sitemap.xml
 ├── migrations/                 fields, templates, permissions, afterData.php
@@ -118,6 +119,7 @@ To announce the sitemap to search engines, submit it in their webmaster tools or
 | Website (top menu) | `ProcessWebsite` | `website-settings` |
 | Website → Settings | `ProcessWebsite`, opens the system page | `website-settings` |
 | Website → Menu Manager | `ProcessMenuManager` | `website-menus` |
+| Website → Cache | `ProcessWebsite`, only with [WebsiteCache](cache.md) installed | `website-settings` |
 
 New Website admin screens are added as child pages of `/admin/website/`.
 

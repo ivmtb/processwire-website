@@ -1,0 +1,30 @@
+  # ===============================================================================================
+  # START WEBSITE CACHE (module: site/modules/Website/WebsiteCache.module.php)
+  # ===============================================================================================
+  # Serves pages saved by the WebsiteCache module as static files, without starting PHP.
+  # Must be above the ProcessWire rule "RewriteRule ^(.*)$ index.php?it=$1". Safe to remove: the
+  # website then works as before, without the static pages. When there is no saved file for a URL,
+  # or for logged-in users, forms, query strings and AJAX, ProcessWire handles the request.
+
+  <IfModule mod_rewrite.c>
+    # http and https pages are saved separately
+    RewriteRule ^ - [E=WEBSITE_CACHE:http]
+    RewriteCond %{HTTPS} =on [OR]
+    RewriteCond %{HTTP:X-Forwarded-Proto} ^https$ [NC]
+    RewriteRule ^ - [E=WEBSITE_CACHE:https]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{QUERY_STRING} ^$
+    # cookie of users who logged in
+    RewriteCond %{HTTP_COOKIE} !_challenge=
+    RewriteCond %{HTTP:X-Requested-With}%{HTTP:HX-Request} ^$
+    RewriteCond %{HTTP_HOST} ^[a-z0-9][a-z0-9.-]*$
+    # %1 is the folder of the website ("/" or "/subfolder/")
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+    RewriteCond %{DOCUMENT_ROOT}%1site/assets/WebsiteCache/pages/%{ENV:WEBSITE_CACHE}/%{HTTP_HOST}/$1_.html -f
+    RewriteRule ^(.*)$ site/assets/WebsiteCache/pages/%{ENV:WEBSITE_CACHE}/%{HTTP_HOST}/$1_.html [L]
+  </IfModule>
+
+  # ===============================================================================================
+  # END WEBSITE CACHE
+  # ===============================================================================================

@@ -13,3 +13,4 @@ $rm = $this->wire->modules->get('RockMigrations');
 // ]);
 
 $rm->installModule('DartSass');
+$rm->installModule('WebsiteCache');

@@ -8,6 +8,7 @@
 /site/assets/sessions/
 /site/assets/database/
 /site/assets/ProCache-*/
+/site/assets/WebsiteCache/
 /site/assets/pwpc-*/
 
 # Local config overrides

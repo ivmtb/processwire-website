@@ -26,6 +26,11 @@ $hasNested = $hasItems && $menu->find('template=' . Website::template_menu_item 
 				<button type="button" class="uk-button uk-button-default uk-button-small" data-mm="collapse-all"><?= wireIconMarkup('compress') ?> <?= __('Collapse all') ?></button>
 			</span>
 		<?php endif ?>
+		<?php if ($mm->hasCache()): ?>
+			<button type="button" class="uk-button uk-button-default uk-button-small" title="<?= __('Menus are on every page, so this clears all saved pages') ?>" hx-post="<?= $mm->url('clear-cache') ?>" hx-swap="none">
+				<?= wireIconMarkup('bolt') ?> <?= __('Clear cache') ?>
+			</button>
+		<?php endif ?>
 	</div>
 
 	<?php if (!$hasItems): ?>

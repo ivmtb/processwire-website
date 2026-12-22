@@ -16,6 +16,7 @@
  * Endpoints (URL segments):
  * - item/   GET ?id= or ?parent= → item form (modal); POST → save, returns the menu region
  * - save/   POST action=sort|toggle|trash → menu region
+ * - clear-cache/ POST → clears the page cache (only with WebsiteCache installed)
  *
  * Menus themselves are created, renamed and deleted by developers in the page tree
  * (System → Menus); this screen manages their items.
@@ -414,6 +415,27 @@ class ProcessMenuManager extends Process implements Module {
 		// always the current state: after an error this undoes a failed drag in the browser
 		$this->wire()->pages->uncacheAll();
 		return $this->renderMenu($this->getMenu($menu->id));
+	}
+
+	/**
+	 * POST: clear the page cache. Menus are part of every page, so that means all pages
+	 *
+	 */
+	public function ___executeClearCache(): string {
+		if (!$this->wire()->input->requestMethod('POST') || !$this->hasCache()) throw new Wire404Exception();
+		try {
+			$this->wire()->session->CSRF->validate();
+			$this->wire()->modules->get('WebsiteCache')->clearAll();
+			$this->notify($this->_('Cache cleared'));
+		} catch (WireCSRFException $e) {
+			$this->notify($this->_('The page expired. Reload it and try again.'), 'danger');
+		}
+		return '';
+	}
+
+	/** Is the page cache (WebsiteCache) installed? */
+	public function hasCache(): bool {
+		return $this->wire()->modules->isInstalled('WebsiteCache');
 	}
 
 	/**
