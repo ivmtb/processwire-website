@@ -1,20 +1,107 @@
 // Site stylesheet, compiled by DartSass ($sass) into /site/templates/assets/css/main.css
 //
-// Bootstrap 6 is loaded from /site/templates/lib/bootstrap/ (load path "lib").
-// To override its !default variables or maps, add with():
+// Bootstrap 6 is loaded part by part from /site/templates/lib/bootstrap/ (load path "lib").
+// Comment out a line to leave that part out of main.css. Keep the order: it is Bootstrap's
+// own (scss/bootstrap.scss). After a Bootstrap update, compare the list with that file.
 //
-//   @use "bootstrap/scss/bootstrap" with (
-//     $enable-shadows: false,
-//     $breakpoints: (xs: 0, sm: 576px, md: 768px, lg: 1024px, xl: 1280px),
-//   );
-//
-// See lib/bootstrap/scss/_config.scss and _theme.scss for what is available.
+// This only affects CSS. The JavaScript components have their own list in assets/js/main.js.
 //
 // Custom properties are prefixed after compiling: write var(--gap) here, it becomes
 // var(--bs-gap) in the CSS. In markup, use the prefixed name.
 
 @use "fonts";
-@use "bootstrap/scss/bootstrap";
+
+// Bootstrap: required, don't comment out
+//
+// To override !default variables or maps, add with() to config or theme. They have to stay
+// above the other parts. See lib/bootstrap/scss/_config.scss and _theme.scss for the names:
+//
+//   @use "bootstrap/scss/config" with (
+//     $enable-shadows: false,
+//     $breakpoints: (xs: 0, sm: 576px, md: 768px, lg: 1024px, xl: 1280px),
+//   );
+@use "bootstrap/scss/banner";
+@use "bootstrap/scss/config";
+@use "bootstrap/scss/colors";
+@use "bootstrap/scss/theme";
+@use "bootstrap/scss/root"; // CSS variables and cascade layer order
+
+// Bootstrap: content
+@use "bootstrap/scss/content/reboot"; // base element styles, recommended
+@use "bootstrap/scss/content/lists";
+@use "bootstrap/scss/content/blockquote";
+@use "bootstrap/scss/content/tables";
+@use "bootstrap/scss/content/images";
+@use "bootstrap/scss/content/prose";
+
+// Bootstrap: layout
+@use "bootstrap/scss/layout/containers";
+@use "bootstrap/scss/layout/grid"; // row, col-*, grid
+
+// Bootstrap: forms
+@use "bootstrap/scss/forms/labels";
+@use "bootstrap/scss/forms/form-text";
+@use "bootstrap/scss/forms/form-control";
+@use "bootstrap/scss/forms/check";
+@use "bootstrap/scss/forms/radio";
+@use "bootstrap/scss/forms/switch";
+@use "bootstrap/scss/forms/form-range";
+@use "bootstrap/scss/forms/floating-labels";
+@use "bootstrap/scss/forms/input-group";
+@use "bootstrap/scss/forms/strength";
+@use "bootstrap/scss/forms/otp-input";
+@use "bootstrap/scss/forms/form-adorn";
+@use "bootstrap/scss/forms/combobox-control";
+@use "bootstrap/scss/forms/combobox"; // needs menu
+@use "bootstrap/scss/forms/datepicker";
+@use "bootstrap/scss/forms/form-field";
+@use "bootstrap/scss/forms/validation";
+
+// Bootstrap: buttons
+@use "bootstrap/scss/buttons/button";
+@use "bootstrap/scss/buttons/button-group";
+@use "bootstrap/scss/buttons/close"; // close button in dialog, drawer, alert, toasts
+
+// Bootstrap: components
+@use "bootstrap/scss/accordion";
+@use "bootstrap/scss/alert";
+@use "bootstrap/scss/avatar";
+@use "bootstrap/scss/badge";
+@use "bootstrap/scss/breadcrumb";
+@use "bootstrap/scss/chip";
+@use "bootstrap/scss/card";
+@use "bootstrap/scss/carousel";
+@use "bootstrap/scss/dialog";
+@use "bootstrap/scss/menu"; // dropdowns, used by the site navbar
+@use "bootstrap/scss/list-group";
+@use "bootstrap/scss/nav"; // also tabs and pills
+@use "bootstrap/scss/nav-overflow";
+@use "bootstrap/scss/navbar"; // used by the site navbar
+@use "bootstrap/scss/drawer"; // mobile menu in the site navbar
+@use "bootstrap/scss/pagination";
+@use "bootstrap/scss/placeholder";
+@use "bootstrap/scss/popover";
+@use "bootstrap/scss/progress";
+@use "bootstrap/scss/spinner";
+@use "bootstrap/scss/stepper";
+@use "bootstrap/scss/toasts";
+@use "bootstrap/scss/tooltip";
+@use "bootstrap/scss/transitions"; // fade and collapse
+
+// Bootstrap: helpers
+@use "bootstrap/scss/helpers/focus-ring";
+@use "bootstrap/scss/helpers/hover-lift";
+@use "bootstrap/scss/helpers/icon-link";
+@use "bootstrap/scss/helpers/position";
+@use "bootstrap/scss/helpers/stacks";
+@use "bootstrap/scss/helpers/theme-colors";
+@use "bootstrap/scss/helpers/visually-hidden";
+@use "bootstrap/scss/helpers/stretched-link";
+@use "bootstrap/scss/helpers/text-truncation";
+@use "bootstrap/scss/helpers/vr";
+
+// Bootstrap: utilities
+@use "bootstrap/scss/utilities/api"; // d-*, m-*, p-*, text-*, …
 
 // Default font: Inter (_fonts.scss), with system fonts until it has loaded
 :root,

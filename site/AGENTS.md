@@ -69,9 +69,11 @@ Ask the site owner how components should work before building on them.
 | `templates/components/` | Components (in progress, see above). |
 | `templates/assets/scss/main.scss` | Site styles and Bootstrap configuration. Edit this. |
 | `templates/assets/css/main.css` | Compiled from `main.scss`, committed. Never edit by hand. |
-| `templates/assets/js/` | Site scripts. |
+| `templates/assets/js/main.js` | Site script and list of Bootstrap JS components. Edit this. |
+| `templates/assets/js/` | Other site scripts. |
 | `templates/assets/images/` | Site images (logos, icons, backgrounds), not content images. |
-| `templates/lib/bootstrap/` | Bootstrap 6.0.0-alpha.2: Sass source and JS bundle. Never edit. |
+| `templates/lib/bootstrap/` | Bootstrap 6.0.0-alpha.2: Sass source and JS modules (`js/dist/`). Never edit. |
+| `templates/lib/floating-ui/`, `templates/lib/vanilla-calendar-pro/` | Dependencies of Bootstrap's JS, resolved by the import map in the layout. Never edit. |
 | `templates/lib/htmx/` | htmx 4.0.2 (`VERSION`). Never edit. Extensions come from the same npm package (`dist/ext/`). |
 | `templates/admin.php` | Admin controller. Admin-only hooks go above the `require`. |
 | `classes/HomePage.php`, `classes/BasicPagePage.php` | Custom Page classes. |
@@ -128,7 +130,9 @@ Details and Bootstrap 5 → 6 renames: `processwire-dart-sass` skill. In short:
 
 ## JavaScript
 
-- Bootstrap's JS is loaded as an ES module (`lib/bootstrap/js/bootstrap.bundle.min.js`). Its
+- Bootstrap's JS is loaded per component: `templates/assets/js/main.js` has one `import` line for
+  each, and only `drawer` and `menu` (navbar) are on. Uncomment the line when you use another
+  component, otherwise its `data-bs-*` attributes do nothing. Don't also load Bootstrap's full bundle. The
   components work through `data-bs-*` attributes (`data-bs-toggle="dialog"`, `"drawer"`,
   `"menu"`, …) and need no setup code. There is no jQuery.
 - htmx 4 is loaded on every page (`lib/htmx/htmx.min.js`, global `htmx`). It is htmx 4, not 2:

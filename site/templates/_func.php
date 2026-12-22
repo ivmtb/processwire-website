@@ -94,3 +94,25 @@ function languageCode(?Language $language = null): string {
 	if (!$language instanceof Language || !$language->id || $language->name === 'default') return 'en';
 	return str_replace('_', '-', $language->name);
 }
+
+/**
+ * Import map: the names that JavaScript modules can use in import statements
+ *
+ * Output it once per page, above the first module script. A name ending in a slash maps a
+ * whole folder, and its path must end in a slash too.
+ *
+ * ~~~~~
+ * <?= importMap(['bootstrap/' => 'lib/bootstrap/js/dist/']) ?>
+ * // in a module script: import "bootstrap/menu.js";
+ * ~~~~~
+ *
+ * @param array $imports Import names and their paths, relative to /site/templates/
+ * @return string Script tag
+ *
+ */
+function importMap(array $imports): string {
+	$url = wire()->config->urls->templates;
+	$imports = array_map(fn(string $path) => $url . $path, $imports);
+	$json = json_encode(['imports' => (object) $imports], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
+	return "<script type=\"importmap\">$json</script>";
+}

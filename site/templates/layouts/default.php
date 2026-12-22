@@ -15,7 +15,18 @@ namespace ProcessWire;
 
   <link rel="preload" href="<?= $config->urls->templates ?>assets/fonts/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?= $sass->compile('assets/scss/main.scss', 'assets/css/main.css') ?>">
-  <script type="module" src="<?= $config->versionUrl($config->urls->templates . 'lib/bootstrap/js/bootstrap.bundle.min.js', true) ?>"></script>
+  <?php
+  // Names used by import statements. Has to stay above the first module script. 
+  ?>
+  <?php
+  echo importMap([
+    'bootstrap/' => 'lib/bootstrap/js/dist/',
+    '@floating-ui/dom' => 'lib/floating-ui/dom.js',
+    '@floating-ui/core' => 'lib/floating-ui/core.js',
+    'vanilla-calendar-pro' => 'lib/vanilla-calendar-pro/index.js',
+  ]) ?>
+
+  <script type="module" src="<?= $config->versionUrl($config->urls->templates . 'assets/js/main.js', true) ?>"></script>
   <script defer src="<?= $config->versionUrl($config->urls->templates . 'lib/htmx/htmx.min.js', true) ?>"></script>
 
   <region id="head"></region>
@@ -23,9 +34,11 @@ namespace ProcessWire;
 
 <body id="html-body" class="d-flex flex-column min-vh-100">
 
-  <?= component('global/navbar', [
+  <?php
+  echo component('global/navbar', [
     'cta' => ['label' => 'Get started', 'url' => 'https://processwire.com/docs/start/', 'newTab' => true],
-  ]) ?>
+  ]);
+  ?>
 
   <main id="content">
     <!-- slot: template files replace this -->

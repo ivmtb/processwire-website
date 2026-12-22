@@ -67,5 +67,8 @@ from the npm package. With the default load path `lib`:
 );
 ```
 
-To update, replace `scss/` and `js/bootstrap.bundle.min.js*` from the new package
+To update, replace `scss/` and `js/dist/` (the package's `js/dist/**/*.js`) from the new package
 (`https://registry.npmjs.org/bootstrap/-/bootstrap-<version>.tgz`) and update `VERSION`.
+Check the package's `peerDependencies` too: `lib/floating-ui/` and `lib/vanilla-calendar-pro/` hold
+the browser ESM builds, renamed from `.mjs` to `.js`. Copy without preserving file dates
+(npm's are from 1985), because browsers use them to decide how long to cache.

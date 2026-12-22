@@ -13,7 +13,7 @@ Module docs: `site/modules/DartSass/API.md` (settings, prefixing, Bootstrap upda
 ```
 site/templates/assets/scss/main.scss    entry file: Bootstrap config + site styles (edit this)
 site/templates/assets/css/main.css      compiled output, committed (never edit by hand)
-site/templates/assets/js/               site scripts
+site/templates/assets/js/main.js        site script: list of Bootstrap JS components (edit this)
 site/templates/assets/images/           site images (logos, icons, backgrounds)
 site/templates/lib/bootstrap/           Bootstrap 6.0.0-alpha.2 (see VERSION): scss/, js/ (never edit)
 site/templates/layouts/default.php      links main.css and the Bootstrap JS
@@ -24,7 +24,8 @@ The layout does it like this:
 
 ```php
 <link rel="stylesheet" href="<?= $sass->compile('assets/scss/main.scss', 'assets/css/main.css') ?>">
-<script type="module" src="<?= $config->versionUrl($config->urls->templates . 'lib/bootstrap/js/bootstrap.bundle.min.js', true) ?>"></script>
+<script type="importmap">…</script> <!-- "bootstrap/", "@floating-ui/dom", … → lib/ -->
+<script type="module" src="<?= $config->versionUrl($config->urls->templates . 'assets/js/main.js', true) ?>"></script>
 ```
 
 `compile()` rebuilds when any `.scss` in `assets/scss/` or `lib/` is newer than the output (in debug
@@ -32,16 +33,18 @@ mode only), and returns the URL with a `?v=` query. Do not also wrap it in `$con
 
 ## Writing styles
 
-- Put site styles in `assets/scss/main.scss`, below the Bootstrap `@use`. For larger sets, add partials
+- Put site styles in `assets/scss/main.scss`, below the Bootstrap `@use` list. For larger sets, add partials
   (`assets/scss/_header.scss`) and `@use` them from `main.scss`. They are watched automatically.
   Styles in other folders (such as `components/`) need `'watch' => ['components']` in `$config->dartSass`.
 - Sass module system only: `@use` and `@forward`, never `@import`. Use `sass:math`, `sass:map` and
   `sass:color` (`math.div()`, not `/` for division).
-- Configure Bootstrap through `with()` on its `@use`. The names are in
-  `lib/bootstrap/scss/_config.scss` and `_theme.scss`:
+- `main.scss` loads Bootstrap part by part, one `@use` per component. Comment out a line to drop
+  that part from the CSS; if a class is missing from `main.css`, check whether its line is commented out.
+- Configure Bootstrap through `with()` on the `config` or `theme` line, which must stay above the
+  other parts. The names are in `lib/bootstrap/scss/_config.scss` and `_theme.scss`:
 
 ```scss
-@use "bootstrap/scss/bootstrap" with (
+@use "bootstrap/scss/config" with (
 	$enable-shadows: false,
 );
 ```
@@ -85,13 +88,17 @@ Modern CSS (`oklch()`, `color-mix()`, nesting, `@layer`, container queries) is f
 
 ## JavaScript
 
-- `bootstrap.bundle.min.js` is an ES module that includes Floating UI and vanilla-calendar-pro.
-  There is no UMD build and no jQuery. Loading it activates `data-bs-*` attributes
+- `assets/js/main.js` imports Bootstrap per component (`import "bootstrap/menu.js";`) from
+  `lib/bootstrap/js/dist/`. Only `drawer` and `menu` are on; uncomment the line of any other
+  component you use, or it silently does nothing. Don't also load Bootstrap's bundle:
+  every component would run twice. Floating UI and vanilla-calendar-pro live in `lib/` and are
+  resolved by the import map in the layout.
+- There is no UMD build and no jQuery. Importing a component activates its `data-bs-*` attributes
   (toggles: `dialog`, `drawer`, `menu`, `collapse`, `tab`, `tooltip`, `popover`, `combobox`,
   `datepicker`, `toggler`, `button`, `nav-overflow`).
 - Tooltips and popovers initialise themselves on first hover, focus or click: no setup code,
-  unlike Bootstrap 5. For programmatic use, import from the bundle in a module script:
-  `import { Dialog } from '…/bootstrap.bundle.min.js'`.
+  unlike Bootstrap 5. For programmatic use, import it in a module script:
+  `import Dialog from "bootstrap/dialog.js"` (default exports).
 - `show()`, `hide()` and `toggle()` return promises.
 
 ## Verify a change
@@ -107,7 +114,7 @@ Modern CSS (`oklch()`, `color-mix()`, nesting, `@layer`, container queries) is f
 - Don't add scssphp, Node, npm, Vite or PostCSS for styles: DartSass replaces them.
 - Don't edit `lib/bootstrap/` or `assets/css/main.css`. Override in `main.scss`.
 - Don't load Bootstrap from a CDN or add a second copy.
-- Update Bootstrap by replacing `lib/bootstrap/scss/` and `js/bootstrap.bundle.min.js*` from the
+- Update Bootstrap by replacing `lib/bootstrap/scss/` and `js/dist/` from the
   npm tarball and updating `VERSION` (steps in API.md). Then check the migration guide for
   renamed classes used in templates.
 - Update Dart Sass: change `DART_SASS_VERSION` in `.ddev/web-build/Dockerfile.sass`, then run `ddev restart`.
