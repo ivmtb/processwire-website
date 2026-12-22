@@ -4,13 +4,51 @@
 #
 # Asks for the admin password, then starts DDEV, creates the SQLite database from
 # .setup/starter.sqlite, generates new salts and runs the migrations.
-# The project is named after its folder. See docs/setup.md.
+# The project is named after its folder. The starter's git history is replaced with a new repository. See docs/setup.md.
 
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 fail() { printf '\nError: %s\n' "$1" >&2; exit 1; }
 step() { printf '\n==> %s\n' "$1"; }
+
+# the repository this starter is cloned from, as it appears in the URL of "origin"
+starter_repo='ivmtb/processwire-website'
+
+# ─── Git ─────────────────────────────────────────────────────────────
+
+# Replace the starter's git history with a new repository. Only in a clone of the starter
+# without own commits or stashes, so that no work can get lost.
+fresh_git() {
+	local origin
+	[[ -d .git ]] || return 0
+	origin=$(git remote get-url origin 2>/dev/null) || return 0
+	origin=${origin%/}
+	[[ ${origin%.git} == *[:/]"$starter_repo" ]] || return 0
+	if [[ -n $(git log --oneline -1 HEAD --branches --not --remotes) || -n $(git stash list) ]]; then
+		echo "Git is left as it is: there are commits or stashes that are not in the starter repository."
+		return 0
+	fi
+
+	step "Starting a new git repository"
+	# the old history is deleted last: cleanup() puts it back when something fails
+	mv .git .git.old
+	if git init -q && git symbolic-ref HEAD refs/heads/main \
+		&& mkdir -p .git/info && echo '/.git.old/' >> .git/info/exclude \
+		&& git add -A && git commit -q -m "Start $name"; then
+		rm -rf .git.old
+		echo "Created a new repository with a first commit. Next: git remote add origin <new repository>"
+	else
+		restore_git
+		echo "Could not create the new repository (see above). The starter's history is still there." >&2
+	fi
+}
+
+restore_git() {
+	[[ -d .git.old ]] || return 0
+	rm -rf .git
+	mv .git.old .git
+}
 
 # ─── Checks ──────────────────────────────────────────────────────────
 
@@ -46,6 +84,7 @@ log=$(mktemp)
 finished=0
 cleanup() {
 	rm -f "$log"
+	restore_git
 	if (( ! finished )); then rm -f site/assets/database/*.sqlite*; fi
 }
 trap cleanup EXIT
@@ -76,6 +115,7 @@ for path in / /admin/; do
 done
 
 finished=1
+fresh_git
 cat <<DONE
 
 Done!
