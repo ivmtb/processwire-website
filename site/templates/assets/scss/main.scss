@@ -122,7 +122,20 @@
 );
 @use "bootstrap/scss/carousel";
 @use "bootstrap/scss/dialog";
-@use "bootstrap/scss/menu"; // dropdowns, used by the site navbar
+@use "bootstrap/scss/menu" with ( // dropdowns, used by the site navbar
+	$menu-tokens: (
+		--menu-min-width: site.$menu-min-width,
+		--menu-padding-x: site.$menu-padding,
+		--menu-padding-y: site.$menu-padding,
+		--menu-font-size: site.$font-size,
+		--menu-divider-margin-y: site.$menu-padding * .5,
+		--menu-divider-margin-x: site.$menu-item-padding-x,
+		--menu-item-padding-y: site.$menu-item-padding-y,
+		--menu-item-padding-x: site.$menu-item-padding-x,
+		--menu-header-padding-y: site.$menu-item-padding-y,
+		--menu-header-padding-x: site.$menu-item-padding-x,
+	),
+);
 @use "bootstrap/scss/list-group";
 @use "bootstrap/scss/nav"; // also tabs and pills
 @use "bootstrap/scss/nav-overflow";
