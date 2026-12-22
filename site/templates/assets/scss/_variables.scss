@@ -1,0 +1,52 @@
+// Main design settings: change a value, save, reload the page.
+//
+// main.scss passes these to Bootstrap. For anything not listed here, see the with() maps in
+// main.scss and the names in lib/bootstrap/scss/ (_config.scss, _theme.scss, _root.scss).
+// The values below are Bootstrap's own defaults, except for the Inter font.
+
+// Colors
+//
+// Any color format works: #0d6efd, rgb(), oklch(). Each color gets a full scale
+// (--bs-primary-025 … --bs-primary-975), and its hover, border, subtle background and
+// text color (dark or white) follow from it.
+
+$primary: oklch(60% 0.24 240); // buttons, links, focus ring, checked inputs
+$secondary: null;              // null = neutral, based on $gray
+$accent: oklch(56% 0.26 288);
+$success: oklch(64% 0.22 160);
+$danger: oklch(60% 0.22 20);
+$warning: oklch(88% 0.24 88);
+$info: oklch(69% 0.22 220);
+$gray: oklch(60% 0.02 245);    // tints all neutrals: text, borders, backgrounds
+
+// Page: light-dark(light mode, dark mode). A single color works too.
+
+$body-bg: light-dark(var(--white), var(--gray-975));
+$body-color: light-dark(var(--gray-900), var(--gray-050));
+$border-color: light-dark(var(--gray-200), var(--gray-700));
+$link-color: light-dark(var(--primary-base), var(--primary-fg));
+$link-decoration: underline;   // or none
+$heading-color: inherit;
+
+// Fonts
+//
+// Declare new font files in _fonts.scss first, and update the font preload in
+// layouts/default.php.
+
+$font-body: ("Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+$font-heading: null;           // null = same as $font-body
+$font-mono: (ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, "Cascadia Mono", Consolas, "Liberation Mono", monospace);
+
+$font-size: 1rem;              // body text, buttons and inputs
+$font-weight: 400;
+$line-height: 1.5;
+$heading-font-weight: 500;
+$heading-line-height: 1.2;
+
+// Shape and spacing
+
+$radius: .5rem;                // base of all rounded corners, 0 = square
+$border-width: 1px;
+$spacer: 1rem;                 // base of the m-*, p-* and gap-* scale
+$enable-shadows: true;
+$enable-gradients: true;

@@ -9,25 +9,56 @@
 // Custom properties are prefixed after compiling: write var(--gap) here, it becomes
 // var(--bs-gap) in the CSS. In markup, use the prefixed name.
 
+@use "sass:meta";
+@use "variables" as site; // colors, fonts, radius: change them in _variables.scss
+@use "theme-colors" as site-theme;
 @use "fonts";
 
 // Bootstrap: required, don't comment out
 //
-// To override !default variables or maps, add with() to config or theme. They have to stay
-// above the other parts. See lib/bootstrap/scss/_config.scss and _theme.scss for the names:
-//
-//   @use "bootstrap/scss/config" with (
-//     $enable-shadows: false,
-//     $breakpoints: (xs: 0, sm: 576px, md: 768px, lg: 1024px, xl: 1280px),
-//   );
+// The with() maps pass _variables.scss to Bootstrap. Other !default variables can be added
+// to them, see lib/bootstrap/scss/_config.scss and _theme.scss for the names. These lines
+// have to stay above the other parts.
 @use "bootstrap/scss/banner";
-@use "bootstrap/scss/config";
-@use "bootstrap/scss/colors";
-@use "bootstrap/scss/theme";
-@use "bootstrap/scss/root"; // CSS variables and cascade layer order
+@use "bootstrap/scss/config" with (
+	$enable-shadows: site.$enable-shadows,
+	$enable-gradients: site.$enable-gradients,
+	$spacer: site.$spacer,
+	$radius: site.$radius,
+	$border-width: site.$border-width,
+);
+@use "bootstrap/scss/colors" with (
+	$gray: site.$gray,
+	$colors: site-theme.$palette,
+);
+@use "bootstrap/scss/theme" with (
+	$theme-colors: site-theme.$themes,
+	$theme-bgs: ("body": site.$body-bg),
+	$theme-fgs: ("body": site.$body-color),
+);
+@use "bootstrap/scss/root" with ( // CSS variables and cascade layer order
+	$root-tokens: (
+		// inspect() keeps the quotes around font names
+		--body-font-family: meta.inspect(site.$font-body),
+		--body-font-size: site.$font-size,
+		--body-font-weight: site.$font-weight,
+		--body-line-height: site.$line-height,
+		--font-mono: meta.inspect(site.$font-mono),
+		--heading-color: site.$heading-color,
+		--link-color: site.$link-color,
+		--link-decoration: site.$link-decoration,
+		--border-color: site.$border-color,
+	),
+);
 
 // Bootstrap: content
-@use "bootstrap/scss/content/reboot"; // base element styles, recommended
+@use "bootstrap/scss/content/reboot" with ( // base element styles, recommended
+	$type-tokens: (
+		--heading-font-family: if(sass(site.$font-heading): meta.inspect(site.$font-heading); else: null),
+		--heading-font-weight: site.$heading-font-weight,
+		--heading-line-height: site.$heading-line-height,
+	),
+);
 @use "bootstrap/scss/content/lists";
 @use "bootstrap/scss/content/blockquote";
 @use "bootstrap/scss/content/tables";
@@ -102,12 +133,6 @@
 
 // Bootstrap: utilities
 @use "bootstrap/scss/utilities/api"; // d-*, m-*, p-*, text-*, …
-
-// Default font: Inter (_fonts.scss), with system fonts until it has loaded
-:root,
-:host {
-  --body-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
 
 // Light mode only: Bootstrap follows the OS preference (color-scheme: light dark), which
 // makes every light-dark() token turn dark. Pin it to light, including the shadow

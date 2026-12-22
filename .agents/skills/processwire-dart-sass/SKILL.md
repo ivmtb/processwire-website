@@ -12,6 +12,7 @@ Module docs: `site/modules/DartSass/API.md` (settings, prefixing, Bootstrap upda
 
 ```
 site/templates/assets/scss/main.scss    entry file: Bootstrap config + site styles (edit this)
+site/templates/assets/scss/_variables.scss  main design settings: colors, fonts, radius (edit this)
 site/templates/assets/css/main.css      compiled output, committed (never edit by hand)
 site/templates/assets/js/main.js        site script: list of Bootstrap JS components (edit this)
 site/templates/assets/images/           site images (logos, icons, backgrounds)
@@ -40,7 +41,9 @@ mode only), and returns the URL with a `?v=` query. Do not also wrap it in `$con
   `sass:color` (`math.div()`, not `/` for division).
 - `main.scss` loads Bootstrap part by part, one `@use` per component. Comment out a line to drop
   that part from the CSS; if a class is missing from `main.css`, check whether its line is commented out.
-- Configure Bootstrap through `with()` on the `config` or `theme` line, which must stay above the
+- Change colors, fonts, radius and similar basics in `assets/scss/_variables.scss`. `main.scss` passes
+  them to Bootstrap (`_theme-colors.scss` builds the theme color maps from them).
+- Configure anything else in Bootstrap through `with()` on the `config` or `theme` line, which must stay above the
   other parts. The names are in `lib/bootstrap/scss/_config.scss` and `_theme.scss`:
 
 ```scss

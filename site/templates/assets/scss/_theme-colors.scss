@@ -1,0 +1,51 @@
+// Turns the colors in _variables.scss into Bootstrap's color and theme maps, for main.scss.
+// Nothing to configure here.
+
+@use "sass:color";
+@use "sass:map";
+@use "variables" as site;
+
+// null entries are dropped by Bootstrap's defaults()
+$palette: (
+	"primary": site.$primary,
+	"secondary": site.$secondary,
+	"accent": site.$accent,
+	"success": site.$success,
+	"danger": site.$danger,
+	"warning": site.$warning,
+	"info": site.$info,
+);
+
+// Same structure as the entries of $theme-colors in lib/bootstrap/scss/_theme.scss
+@function -theme($name, $value) {
+	$lightness: color.channel($value, "lightness", $space: oklch);
+
+	// Light colors need dark text on top, and a darker step when used as text
+	$contrast: var(--white);
+	$fg: 600;
+	@if $lightness > 68% {
+		$contrast: var(--gray-900);
+	}
+	@if $lightness > 80% {
+		$fg: 700;
+	}
+
+	@return (
+		"base": var(--#{$name}-500),
+		"fg": light-dark(var(--#{$name}-#{$fg}), var(--#{$name}-400)),
+		"fg-emphasis": light-dark(var(--#{$name}-800), var(--#{$name}-300)),
+		"bg": var(--#{$name}-500),
+		"bg-subtle": light-dark(var(--#{$name}-100), var(--#{$name}-900)),
+		"bg-muted": light-dark(var(--#{$name}-200), var(--#{$name}-800)),
+		"border": light-dark(var(--#{$name}-300), var(--#{$name}-600)),
+		"focus-ring": color-mix(in oklch, var(--#{$name}-500) 50%, var(--bg-body)),
+		"contrast": $contrast,
+	);
+}
+
+$themes: ();
+@each $name, $value in $palette {
+	@if $value {
+		$themes: map.set($themes, $name, -theme($name, $value));
+	}
+}

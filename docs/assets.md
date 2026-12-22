@@ -13,7 +13,7 @@ site/templates/assets/
 
 ## SCSS and CSS
 
-Styles are compiled by the DartSass module, available as `$sass`. The layout links the result:
+Styles are compiled by the DartSass module, available as `$sass`. [Styles](styles.md) explains the design settings, compiling and production. The layout links the result:
 
 ```php
 <link rel="stylesheet" href="<?= $sass->compile('assets/scss/main.scss', 'assets/css/main.css') ?>">
@@ -21,7 +21,8 @@ Styles are compiled by the DartSass module, available as `$sass`. The layout lin
 
 In debug mode, `compile()` rebuilds `main.css` when any `.scss` file in `assets/scss/` or `lib/` is newer than the output. Outside debug mode it serves the committed `main.css` as it is. It returns the URL with a `?v=` query, so don't also wrap it in `$config->versionUrl()`.
 
-- `main.scss` loads Bootstrap 6 (`@use "bootstrap/scss/bootstrap"`), sets overrides and then site styles.
+- Change colors, fonts, radius and similar basics in `_variables.scss`.
+- `main.scss` loads Bootstrap 6 part by part, passes it the values from `_variables.scss`, then adds site styles.
 - Put larger sets of styles in partials named after the component or feature they style (`_navbar.scss`, `_faq.scss`), and `@use` them from `main.scss`.
 - A partial that needs Bootstrap's mixins or variables loads them itself; `@use` doesn't share them between files.
 - Custom properties are prefixed when compiled: write `var(--gap)` in SCSS, it becomes `var(--bs-gap)` in CSS. Use the prefixed name in markup.
