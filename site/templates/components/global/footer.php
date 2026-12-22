@@ -10,7 +10,7 @@ namespace ProcessWire;
  * by its sub items.
  *
  * ~~~~~
- * <?= component('footer') ?>
+ * <?= component('global/footer') ?>
  * ~~~~~
  *
  * Props:
@@ -44,13 +44,15 @@ if ($menu->id) {
 <footer class="border-top mt-auto py-4">
 	<div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
 
-		<a class="fw-semibold text-decoration-none" href="<?= $home->url ?>"><?= $siteName ?></a>
+		<a class="fw-semibold text-decoration-none" href="<?= $home->url ?>">
+			<?= $siteName ?>
+		</a>
 
 		<?php if ($links): ?>
 			<nav aria-label="Footer">
 				<ul class="list-unstyled d-flex flex-wrap gap-3 mb-0">
 					<?php foreach ($links as $item): ?>
-						<li><a class="fg-2 text-decoration-none" href="<?= $item->href() ?>"<?= $item->targetAttr() ?>><?= $item->label() ?></a></li>
+						<li><a class="fg-2 text-decoration-none" href="<?= $item->href() ?>" <?= $item->targetAttr() ?>><?= $item->label() ?></a></li>
 					<?php endforeach; ?>
 				</ul>
 			</nav>

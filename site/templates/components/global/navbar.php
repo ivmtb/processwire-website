@@ -10,7 +10,7 @@ namespace ProcessWire;
  * dropdowns (and submenus inside them).
  *
  * ~~~~~
- * <?= component('navbar', [
+ * <?= component('global/navbar', [
  *   'cta' => ['label' => 'Contact', 'url' => $pages->get('/contact/')->url],
  * ]) ?>
  * ~~~~~

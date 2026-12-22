@@ -8,8 +8,8 @@ namespace ProcessWire;
  * Trail from the homepage to the current page. Renders nothing on the homepage.
  *
  * ~~~~~
- * <?= component('breadcrumbs') ?>
- * <?= component('breadcrumbs', ['current' => $otherPage]) ?>
+ * <?= component('global/breadcrumbs') ?>
+ * <?= component('global/breadcrumbs', ['current' => $otherPage]) ?>
  * ~~~~~
  *
  * Props:
@@ -27,8 +27,12 @@ if (!$current instanceof Page || $current->id === 1) return;
 <nav aria-label="Breadcrumb">
 	<ol class="breadcrumb">
 		<?php foreach ($current->parents() as $parent): ?>
-			<li class="breadcrumb-item"><a href="<?= $parent->url ?>"><?= $parent->title ?></a></li>
+			<li class="breadcrumb-item">
+				<a href="<?= $parent->url ?>"><?= $parent->title ?></a>
+			</li>
 		<?php endforeach; ?>
-		<li class="breadcrumb-item active" aria-current="page"><?= $current->title ?></li>
+		<li class="breadcrumb-item active" aria-current="page">
+			<?= $current->title ?>
+		</li>
 	</ol>
 </nav>

@@ -8,7 +8,7 @@ namespace ProcessWire;
  * Large intro section: title, summary, buttons and an optional image beside them.
  *
  * ~~~~~
- * <?= component('hero', [
+ * <?= component('home/hero', [
  *   'title' => $page->title,
  *   'summary' => $page->summary,
  *   'image' => pageImage($page),
