@@ -538,7 +538,7 @@ header('Content-Type: text/html; charset=utf-8');
 <?php endif; ?>
 </div>
 </div>
-<p class="credit">Website by <a href="https://kreativan.dev" target="_blank" rel="noopener">kreativan.dev</a></p>
+<p class="credit"><a href="https://kreativan.dev" target="_blank" rel="noopener">kreativan.dev</a></p>
 </main>
 
 <?php if(!$problems): ?>
