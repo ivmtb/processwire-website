@@ -5,6 +5,7 @@ A component is one PHP file that renders one piece of markup from the props it's
 ```
 site/templates/components/
 ├── global/      site-wide pieces rendered by layouts
+│   ├── meta.php
 │   ├── navbar.php
 │   ├── footer.php
 │   └── breadcrumbs.php

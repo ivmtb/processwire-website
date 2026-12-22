@@ -59,6 +59,12 @@ To add a setting:
 2. Add it to `fields` in `migrations/templates/system.php`.
 3. Add a constant (`const field_email = 'email';`) and read it with `$website->setting(Website::field_email)`.
 
+## SEO tab
+
+The field `seo` (`migrations/fields/seo.php`) is a Fieldset (Page) shown as a tab in the page editor, with its own `title`, `summary` (labelled Description) and `image`. The `global/meta` component reads it and falls back to the page's own fields when a value is empty.
+
+It's on the `home` and `basic-page` templates. To add it to another template, add `'seo'` to `fields` in that template's file in `migrations/templates/`, listing the template's other fields first to keep their order.
+
 ## Option lists
 
 Option lists are the choices of page-reference "select" fields, such as `link_type` on menu items. Each list is a `collection` under `/system/options/` with `record` children (`key`, `value`).

@@ -8,13 +8,11 @@ namespace ProcessWire;
 
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= languageCode() ?>">
 
 <head id="html-head">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title><?= $page->title ?></title>
+  <?= component('global/meta', is_array($page->metaTags) ? $page->metaTags : []) ?>
+
   <link rel="stylesheet" href="<?= $sass->compile('assets/scss/main.scss', 'assets/css/main.css') ?>">
   <script type="module" src="<?= $config->versionUrl($config->urls->templates . 'lib/bootstrap/js/bootstrap.bundle.min.js', true) ?>"></script>
   <script defer src="<?= $config->versionUrl($config->urls->templates . 'lib/htmx/htmx.min.js', true) ?>"></script>

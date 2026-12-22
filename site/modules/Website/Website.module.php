@@ -53,6 +53,7 @@ class Website extends WireData implements Module {
 	const field_link_page = 'link_page';
 	const field_link_url = 'link_url';
 	const field_new_tab = 'new_tab';
+	const field_seo = 'seo';
 
 	/** URL prefix of actions, and their folder in /site/templates/ */
 	const actionsName = 'actions';

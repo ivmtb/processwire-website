@@ -44,8 +44,20 @@ The layout name only ever comes from template code. Never set it from request in
 
 `layouts/default.php` contains:
 
-- `<head id="html-head">` with charset, viewport, `<title>`, the compiled stylesheet (`$sass->compile(...)`), Bootstrap JS and htmx, and an empty `<region id="head">` for page-specific tags.
+- `<head id="html-head">` with `component('global/meta')` (charset, viewport, `<title>`, description, canonical, hreflang, Open Graph), the compiled stylesheet (`$sass->compile(...)`), Bootstrap JS and htmx, and an empty `<region id="head">` for page-specific tags.
 - `<body id="html-body">` with `component('global/navbar', [...])`, the `<main id="content">` slot and `component('global/footer')`.
+
+## Meta tags
+
+`global/meta` fills its tags from the page's SEO tab (field `seo`) and, where that is empty or missing, from its title, summary and image. To override both, set `$page->metaTags` in the template file, before any output:
+
+```php
+$page->metaTags = ['title' => 'Search results', 'noindex' => true];
+```
+
+The props are listed at the top of `components/global/meta.php`.
+
+`<html lang>` and the hreflang tags both use `languageCode()` from `_func.php`. It returns the language's name, so name languages by their code (`de`, `pt-br`). The main language, always named `default` in ProcessWire, is `en`.
 
 ## Adding a layout
 

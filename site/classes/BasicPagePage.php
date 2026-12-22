@@ -9,6 +9,7 @@
  * @property string $summary
  * @property string $body
  * @property Pageimage|null $image
+ * @property FieldsetPage $seo SEO tab: title, summary (description) and image
  *
  */
 class BasicPagePage extends Page {

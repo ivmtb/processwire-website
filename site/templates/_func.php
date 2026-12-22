@@ -73,3 +73,24 @@ function pageImage(Page $page, string $field = 'image'): ?Pageimage {
 	if ($value instanceof Pageimages) $value = $value->first();
 	return $value instanceof Pageimage ? $value : null;
 }
+
+/**
+ * Language code for <html lang> and hreflang, e.g. 'en', 'de' or 'pt-br'
+ *
+ * The code is the language's name, so name languages by their code. The main language is
+ * always named 'default' in ProcessWire: its code is set here.
+ *
+ * ~~~~~
+ * <html lang="<?= languageCode() ?>">
+ * $code = languageCode($languages->get('de')); // 'de'
+ * ~~~~~
+ *
+ * @param Language|null $language Default: the current user's language
+ * @return string
+ *
+ */
+function languageCode(?Language $language = null): string {
+	$language = $language ?? wire()->user->language;
+	if (!$language instanceof Language || !$language->id || $language->name === 'default') return 'en';
+	return str_replace('_', '-', $language->name);
+}
