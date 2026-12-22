@@ -106,11 +106,11 @@ $page->layout = 'landing';   // renders layouts/landing.php
 </main>
 ```
 
-How it works: `_main.php` includes `layouts/{$page->layout}.php`, or `layouts/default.php` when no layout is set. With `?htmx=1` it skips the layout and outputs only what the template file rendered.
+How it works: `_main.php` includes `layouts/{$page->layout}.php`, or `layouts/default.php` when no layout is set.
 
 ### Writing a layout
 
-- Base a new layout on `layouts/default.php`, so the `<head>` assets (Sass via `$sass->compile()`, Bootstrap JS, htmx) stay the same.
+- Base a new layout on `layouts/default.php`, so the `<head>` assets (Sass via `$sass->compile()`, Bootstrap JS, Submito) stay the same.
 - Give it the region ids that template files fill: at least `<main id="content">` and `<region id="head"></region>` inside `<head>`. A template file only replaces regions whose ids exist in the layout, so keep the same ids across layouts.
 - Render global components here, not in template files: `component('global/navbar')`, `component('global/footer')`. Read the site name, logo and menus for them from the Website module (`$website->setting()`, `$website->menus()`); see the `processwire-website` skill.
 - Create a separate layout only when the page frame really differs (e.g. `landing` without navigation, `auth` with a centred card, `blank`). For content differences inside the frame, use components.
@@ -123,7 +123,7 @@ How it works: `_main.php` includes `layouts/{$page->layout}.php`, or `layouts/de
 
 ## Forms and endpoints
 
-Form submissions, AJAX/htmx endpoints and webhooks are actions in `site/templates/actions/`, served at `/actions/{name}/`. Write them by following the `processwire-actions` skill. The form markup itself is a component (`elements/` or `<page>/`).
+Form submissions, AJAX endpoints and webhooks are actions in `site/templates/actions/`, served at `/actions/{name}/`. Write them by following the `processwire-actions` skill. The form markup itself is a component (`elements/` or `<page>/`).
 
 ## Assets
 
@@ -173,6 +173,6 @@ site/templates/assets/
 - `processwire-actions`: form handlers and other endpoints under `/actions/`.
 - `processwire-dart-sass`: compiling SCSS with `$sass`, Bootstrap 6 overrides, Bootstrap markup and JavaScript components.
 - `bootstrap-*`: Bootstrap 6 components, utilities and colors in depth.
-- `htmx-guidance`: htmx attributes and patterns for interactive components (`?htmx=1` renders a template file without its layout). `htmx-debugging` when a request or swap doesn't work.
+- `htmx-guidance` and `htmx-debugging`: only when the site uses htmx, which isn't included by default (see `docs/assets.md`).
 - `processwire-website`: site settings, option lists and menus on the system page.
 - `processwire-migrations`: creating and changing fields, templates and permissions.

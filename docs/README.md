@@ -4,7 +4,7 @@ How the front end of this ProcessWire site is put together. ProcessWire's own do
 
 | Doc | Covers |
 | --- | --- |
-| [Markup regions](markup-regions.md) | How template files fill the layout: region ids, `pw-*` attributes, htmx output |
+| [Markup regions](markup-regions.md) | How template files fill the layout: region ids, `pw-*` attributes |
 | [Layouts](layouts.md) | Page frames in `site/templates/layouts/` and picking one with `$page->layout` |
 | [Components](components.md) | `component()`, the `global/`, `ui/`, `elements/` and page folders, how to write one |
 | [Assets](assets.md) | SCSS, compiled CSS, JavaScript, images and self-hosted fonts |
@@ -40,9 +40,9 @@ site/
     ├── components/           global/  ui/  elements/  <page>/
     ├── actions/              endpoints at /actions/{name}/
     ├── assets/               scss/  css/  js/  images/  fonts/
-    └── lib/                  third-party libraries (Bootstrap, htmx)
+    └── lib/                  third-party libraries (Bootstrap, Submito)
 ```
 
 ## For AI agents
 
-The same rules are kept as skills in `.agents/skills/` (symlinked into `.claude/skills/`): `processwire-frontend`, `processwire-actions`, `processwire-website`, `processwire-dart-sass`, `processwire-migrations` and `htmx-guidance`. When a convention changes, update both the doc and the skill.
+The same rules are kept as skills in `.agents/skills/` (symlinked into `.claude/skills/`): `processwire-frontend`, `processwire-actions`, `processwire-website`, `processwire-dart-sass` and `processwire-migrations`. When a convention changes, update both the doc and the skill.

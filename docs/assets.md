@@ -1,6 +1,6 @@
 # Assets
 
-Static front-end files live in `site/templates/assets/`. Third-party libraries (Bootstrap, htmx) live in `site/templates/lib/` and aren't edited.
+Static front-end files live in `site/templates/assets/`. Third-party libraries (Bootstrap, Submito) live in `site/templates/lib/` and aren't edited.
 
 ```
 site/templates/assets/
@@ -41,7 +41,22 @@ Use Bootstrap utilities and components before writing custom CSS.
   ```
 
 - Site-wide scripts go in the layout. Scripts for one page go in that template file's `<region id="head">`.
-- Prefer htmx attributes and Bootstrap's data API over custom JavaScript where they fit.
+- Prefer Bootstrap's data API over custom JavaScript where it fits.
+
+### Adding htmx
+
+The front end doesn't include htmx. When a site needs it:
+
+1. Save `htmx.min.js` from the `htmx.org` npm package (version 4) to `site/templates/lib/htmx/`.
+2. Load it in the layout's `<head>`:
+
+   ```php
+   <script defer src="<?= $config->versionUrl($config->urls->templates . 'lib/htmx/htmx.min.js', true) ?>"></script>
+   ```
+
+3. Let [actions](actions.md) return HTML from `component()`. htmx requests have the header `HX-Request: true`; `$config->ajax` is false for them.
+
+The skills `htmx-guidance` and `htmx-debugging` cover htmx 4. The Menu Manager in the admin has its own copy of htmx 2 and doesn't depend on this.
 
 ## Images
 

@@ -111,6 +111,7 @@ if (!count($items)) return;
 ```
 
 - The CSRF token is added automatically for a post to `/actions/{name}/`. The honeypot is added only with `'honeypot' => true`.
+- Add `'ajax' => '/actions/contact-form-ajax/'` to validate the form in the browser and send it with Submito; see [Actions](actions.md#kinds-of-request).
 - Pass `values` and `errors` (both by field name) to show the form again after a failed submission.
 - Inputs and `ui/button` also work on their own: `component('ui/input/email', ['name' => 'email', 'label' => 'Email'])`.
 - For a captcha ("What is 3 + 5?"), add the field `['type' => 'captcha', 'name' => 'captcha']` and check it in the action: `if (!captchaIsValid()) $errors['captcha'] = 'Please solve the sum again.';`. Without that check it does nothing.

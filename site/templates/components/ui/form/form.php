@@ -30,6 +30,8 @@ namespace ProcessWire;
  *   - col (string): Grid classes for the field's width, e.g. 'md:col-6' (default: full width)
  * - id (string): id of the form and prefix of the field ids (default 'form'); must be unique on the page
  * - action (string): URL (default: the current URL)
+ * - ajax (string): URL of an action that returns JSON. Submito validates the form and sends it
+ *   there (assets/js/forms.js); `action` stays the fallback without JavaScript
  * - method (string): 'post' (default) or 'get'
  * - submit (string|array|false): Button label, props for ui/button, or false for no button (default 'Submit')
  * - values (array): name => value, to fill in the form again; wins over a field's own value.
@@ -40,7 +42,7 @@ namespace ProcessWire;
  * - honeypot (bool): Add the hidden "website" field that actions check for spam (default false)
  * - return (string): Local URL the action redirects to after a normal post
  * - class (string): Extra classes
- * - attrs (array): Extra attributes, e.g. ['hx-post' => '/actions/contact-form/', 'hx-swap' => 'outerHTML']
+ * - attrs (array): Extra attributes, e.g. ['autocomplete' => 'off']
  *
  */
 
@@ -101,6 +103,7 @@ $attributes = array_merge([
 	'class' => $props['class'] ?? null,
 	'method' => $isPost ? 'post' : 'get',
 	'action' => $action !== '' ? $action : null,
+	'data-submito' => ($props['ajax'] ?? '') !== '' ? $props['ajax'] : null,
 	'enctype' => $isPost && $hasFile ? 'multipart/form-data' : null,
 ], $props['attrs'] ?? []);
 

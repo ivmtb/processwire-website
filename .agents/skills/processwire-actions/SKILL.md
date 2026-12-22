@@ -1,25 +1,25 @@
 ---
 name: processwire-actions
-description: Write actions, the endpoints in site/templates/actions/ that handle form submissions, AJAX and htmx requests, webhooks and other requests that need no page. Use when adding or changing a form handler, newsletter signup, search or filter endpoint, webhook receiver or any URL under /actions/, or when a design contains a form that has to do something.
+description: Write actions, the endpoints in site/templates/actions/ that handle form submissions, AJAX requests, webhooks and other requests that need no page. Use when adding or changing a form handler, newsletter signup, search or filter endpoint, webhook receiver or any URL under /actions/, or when a design contains a form that has to do something.
 ---
 
 # ProcessWire actions
 
 An action is a PHP file that handles one request without a page in the page tree. A request to `/actions/{name}/` runs `site/templates/actions/{name}.php`. The router is `Website::executeAction()` in `site/modules/Website/Website.module.php`, registered as a URL hook in `ready()`. The module itself (settings, menus, options) is covered by the `processwire-website` skill.
 
-The example to copy is `site/templates/actions/contact-form.php`.
+The example to copy is the contact form: `contact-form.php`, `contact-form-ajax.php` and `_contact-form.php` in `site/templates/actions/`.
 
 ## Files and names
 
 ```
 site/templates/actions/
-├── contact-form.php     POST /actions/contact-form/
-├── newsletter.php       POST /actions/newsletter/
-└── _helpers.php         shared code; cannot be requested
+├── contact-form.php        POST /actions/contact-form/ (normal post, redirects)
+├── contact-form-ajax.php   POST /actions/contact-form-ajax/ (Submito, JSON)
+└── _contact-form.php       shared code; cannot be requested
 ```
 
 - Names are lowercase letters, digits and dashes (`^[a-z0-9]+(-[a-z0-9]+)*$`). Any other name returns a 404.
-- Files that start with `_` hold shared code. Load them with `include_once __DIR__ . '/_helpers.php';`.
+- Files that start with `_` hold shared code. Load them with `include_once __DIR__ . '/_contact-form.php';`.
 - Name an action after what it does (`contact-form`, `newsletter-subscribe`, `stripe-webhook`), not after the page that uses it.
 
 ## What the file gets
@@ -35,7 +35,7 @@ Output from `_init.php` and `_main.php` and the layouts doesn't apply. An action
 | Return | Response |
 | --- | --- |
 | `array` | Sent as JSON |
-| `string` | Sent as is (e.g. HTML from `component()` for htmx) |
+| `string` | Sent as is (e.g. HTML from `component()`) |
 | `Page` | That page is rendered |
 | `false` | 404 |
 | nothing | Whatever the file echoed, or a redirect it made |
@@ -44,7 +44,7 @@ Set the status code with `http_response_code()` before returning, e.g. `422` for
 
 ## Structure
 
-Follow this order, as `contact-form.php` does:
+Follow this order, as the contact form does:
 
 1. **Doc block** with the URL, the method, the form markup or request format, and what it responds with.
 2. **Method check:** `if (!$input->is('post')) return false;` for anything that changes data.
@@ -56,13 +56,12 @@ Follow this order, as `contact-form.php` does:
 8. **Log failures** with `$event->wire()->log->error('<action-name>: ...')`. Show the visitor a general message, never the technical error.
 9. **Respond.**
 
-## Responding to forms, fetch and htmx
+## Responding to forms and Submito
 
-One action can serve all three kinds of request. Use a `$respond` closure like the one in `contact-form.php`:
+When a form is sent in more than one way, give each its own action and put the checks and the work in a shared `_` file, like `sendContactForm()` in `_contact-form.php`:
 
 - **Normal form post:** set a flash message with `$session->message()` / `$session->error()` and redirect with `$session->location()` to the `return` URL posted by the form. Accept only local paths as the return URL (starts with `/`, not `//`), so the action can't be used as an open redirect.
-- **fetch():** send the header `X-Requested-With: XMLHttpRequest`, which sets `$config->ajax`. Return JSON with the shape `['ok' => bool, 'message' => string, 'errors' => [field => message]]`.
-- **htmx:** htmx sends `HX-Request: true`, not `X-Requested-With`, so `$config->ajax` is false. Detect it with `($_SERVER['HTTP_HX_REQUEST'] ?? '') === 'true'` and return HTML, ideally a component: `return component('elements/contact-form', ['errors' => $errors, 'values' => $values]);`. The form uses `hx-post="/actions/contact-form/"` and `hx-swap="outerHTML"`. For htmx attributes, response headers and swap strategies, follow the `htmx-guidance` skill (htmx 4); use `htmx-debugging` when a request doesn't fire or a swap doesn't happen.
+- **Submito** (AJAX forms, `lib/submito`, <https://submito.kreativan.dev>): give `ui/form/form` the prop `'ajax' => '/actions/{name}-ajax/'`; `assets/js/forms.js` binds it. Return JSON: `['status' => 'success'|'error', 'message' => string, 'errors' => [field => message]]`, with status 422 on errors. Leave `message` empty when there are field errors. For a captcha field add `'captcha' => ['captcha' => captchaQuestion()]`, because each question can be answered once. Don't reset the CSRF token: the form stays on the page. `$config->ajax` is false, because Submito doesn't send `X-Requested-With`.
 
 When a form posts normally, the page it returns to must show the flash messages. Render `$session->messages('all')` and `$session->errors('all')` (without `'all'` they are empty after the redirect), then call `$session->removeNotices()`, in a `global/` component that the layout includes.
 
@@ -70,7 +69,7 @@ When a form posts normally, the page it returns to must show the flash messages.
 
 - The form markup is a component (`elements/contact-form`, or `<page>/...` when only one page uses it). See the `processwire-frontend` skill.
 - The component renders the CSRF input, the honeypot field and a hidden `return` field with `$page->url`.
-- It accepts `errors` and `values` props, so the htmx response can render it again with messages and the visitor's input.
+- It accepts `errors` and `values` props, so it can be rendered again with messages and the visitor's input.
 - Match its field names to the names the action reads.
 
 ## Checklist
@@ -81,11 +80,10 @@ When a form posts normally, the page it returns to must show the flash messages.
 - [ ] Every input is sanitized and length-limited, and required fields are validated.
 - [ ] Redirects only go to local paths.
 - [ ] Failures are logged, and visitors see a general message.
-- [ ] Works as a normal form post, and with fetch or htmx if the form uses them.
+- [ ] Works as a normal form post, and with Submito if the form uses it.
 
 ## Related skills
 
 - `processwire-frontend`: where the form component goes and how components, layouts and assets are structured.
-- `htmx-guidance` and `htmx-debugging`: htmx forms and partial responses.
 - `processwire-website`: the Website module, which routes `/actions/`, plus site settings an action may read.
 - `processwire-migrations`: fields and templates when an action saves pages.

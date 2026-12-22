@@ -21,7 +21,8 @@ namespace ProcessWire;
 
   <script type="module" src="<?= $config->versionUrl($config->urls->templates . 'assets/js/main.js', true) ?>"></script>
 
-  <script defer src="<?= $config->versionUrl($config->urls->templates . 'lib/htmx/htmx.min.js', true) ?>"></script>
+  <script defer src="<?= $config->versionUrl($config->urls->templates . 'lib/submito/submito.min.js', true) ?>"></script>
+  <script type="module" src="<?= $config->versionUrl($config->urls->templates . 'assets/js/forms.js', true) ?>"></script>
 
   <region id="head"></region>
 </head>

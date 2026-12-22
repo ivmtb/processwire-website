@@ -11,7 +11,7 @@ Project skills in `/.agents/skills/` cover specific areas in depth:
 - `processwire-dart-sass`: styles, SCSS, Bootstrap 6 markup and JavaScript
 - `processwire-website`: site settings, the `/system/` page, option lists, menus
 - `processwire-migrations`: fields, templates, roles and permissions (schema changes)
-- `htmx-guidance`, `htmx-debugging`: htmx 4 (official skills shipped with htmx)
+- `htmx-guidance`, `htmx-debugging`: htmx 4; only when the front end uses it (not installed by default)
 
 ## Output strategy: Markup Regions and layouts
 
@@ -33,16 +33,10 @@ Region ids defined in `layouts/default.php`:
 
 | id | Element | Default content |
 |---|---|---|
-| `html-head` | `<head>` | Meta tags, title, main stylesheet, Bootstrap JS, htmx |
+| `html-head` | `<head>` | Meta tags, title, main stylesheet, Bootstrap JS, Submito |
 | `head` | `<region>` | Empty: append page-specific tags here |
 | `html-body` | `<body>` | Entire body |
 | `content` | `<main>` | Empty: template files replace it |
-
-With `?htmx=1` in the URL, `_main.php` includes no layout: the response is only what the
-template file rendered, for htmx requests that swap a region
-(`hx-get="/about/?htmx=1" hx-target="#content" hx-swap="outerHTML"`). Give region elements in
-template files the same tag as in the layout (`<main id="content">`), since an `outerHTML` swap
-puts the template's element in the page as it is.
 
 For example, to add a stylesheet or script on one template only, output
 `<link rel="stylesheet" href="…" pw-append="head">`.
@@ -74,7 +68,7 @@ Ask the site owner how components should work before building on them.
 | `templates/assets/images/` | Site images (logos, icons, backgrounds), not content images. |
 | `templates/lib/bootstrap/` | Bootstrap 6.0.0-alpha.2: Sass source and JS modules (`js/dist/`). Never edit. |
 | `templates/lib/floating-ui/`, `templates/lib/vanilla-calendar-pro/` | Dependencies of Bootstrap's JS, resolved by the import map from `initBootstrap()` in `_func.php`. Never edit. |
-| `templates/lib/htmx/` | htmx 4.0.2 (`VERSION`). Never edit. Extensions come from the same npm package (`dist/ext/`). |
+| `templates/lib/submito/` | Submito 0.1.5 (`VERSION`), AJAX forms. Never edit. |
 | `templates/admin.php` | Admin controller. Admin-only hooks go above the `require`. |
 | `classes/HomePage.php`, `classes/BasicPagePage.php` | Custom Page classes. |
 | `init.php`, `ready.php` | Site-wide hooks and bootstrap code. |
@@ -135,10 +129,10 @@ Details and Bootstrap 5 → 6 renames: `processwire-dart-sass` skill. In short:
   component, otherwise its `data-bs-*` attributes do nothing. Don't also load Bootstrap's full bundle. The
   components work through `data-bs-*` attributes (`data-bs-toggle="dialog"`, `"drawer"`,
   `"menu"`, …) and need no setup code. There is no jQuery.
-- htmx 4 is loaded on every page (`lib/htmx/htmx.min.js`, global `htmx`). It is htmx 4, not 2:
-  inheritance needs `:inherited`, events are named `htmx:before:request` and so on, and
-  4xx/5xx responses are swapped. Follow the `htmx-guidance` skill, not memory of htmx 2. The
-  admin's Menu Manager uses its own htmx 2 copy (`site/modules/Website/assets/`); don't mix them.
+- Forms with a `data-submito` URL are validated and sent by Submito (`lib/submito/`, bound in
+  `templates/assets/js/forms.js`). See the `processwire-actions` skill.
+- The front end doesn't load htmx. To add it, see `docs/assets.md`. The admin's Menu Manager
+  uses its own htmx 2 copy (`site/modules/Website/assets/`).
 - Site scripts go in `templates/assets/js/`, as vanilla JavaScript loaded with
   `type="module"`.
 - Enhance progressively: content must stay readable without JavaScript.

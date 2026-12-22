@@ -78,9 +78,7 @@ By default an element with the same id **replaces** the layout's element and mer
 - `pw-id="name"` (or `data-pw-id`) can stand in for `id` when the element shouldn't keep that id in the output.
 - `pw-optional` on a layout element removes it when nothing fills it, e.g. `<aside id="sidebar" pw-optional></aside>`.
 
-## htmx and partial output
-
-`_main.php` returns early when the request has `?htmx=1`, so no layout is rendered. Without a doctype, ProcessWire doesn't merge anything: it removes `<region>` tags and sends the template file's output as it is. An htmx request to `/about/?htmx=1` therefore gets `<main id="content">…</main>` only, ready for `hx-swap="outerHTML"`.
+## Endpoints
 
 For endpoints that aren't pages (forms, search), use [actions](actions.md) instead.
 

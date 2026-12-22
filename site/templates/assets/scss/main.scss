@@ -194,5 +194,30 @@
 	}
 }
 
+// AJAX forms (lib/submito): field errors, styled like Bootstrap's .invalid-feedback
+.error-message {
+	font-size: var(--font-size-sm);
+	color: var(--danger-fg);
+	overflow-wrap: anywhere;
+}
 
+.form-control[aria-invalid="true"] {
+	--control-border-color: var(--danger-border);
+}
 
+form[aria-busy="true"] {
+	cursor: progress;
+}
+
+// Submito's response dialog. Its own --submito-* variables can't be set here, because
+// compiling adds the bs- prefix to them
+.submito-dialog {
+	font-family: inherit;
+	border-radius: var(--radius-7);
+}
+
+.submito-dialog__button {
+	color: var(--primary-contrast);
+	background: var(--primary-bg);
+	border-radius: var(--radius-5);
+}

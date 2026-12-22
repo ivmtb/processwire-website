@@ -1,14 +1,15 @@
 # Actions
 
-An action is a PHP file that handles one request without a page in the page tree: form submissions, AJAX and htmx endpoints, webhooks. A request to `/actions/{name}/` runs `site/templates/actions/{name}.php`.
+An action is a PHP file that handles one request without a page in the page tree: form submissions, AJAX endpoints, webhooks. A request to `/actions/{name}/` runs `site/templates/actions/{name}.php`.
 
 ```
 site/templates/actions/
-├── contact-form.php     POST /actions/contact-form/
-└── _helpers.php         shared code (starts with "_", so it can't be requested)
+├── contact-form.php        POST /actions/contact-form/ (normal post, redirects)
+├── contact-form-ajax.php   POST /actions/contact-form-ajax/ (Submito, JSON)
+└── _contact-form.php       shared code (starts with "_", so it can't be requested)
 ```
 
-The example to copy is `actions/contact-form.php`.
+The example to copy is the contact form: these three files.
 
 ## Routing
 
@@ -52,9 +53,9 @@ Follow this order:
 8. **Log failures** with `$event->wire()->log->error('contact-form: …')`. Visitors only see a general message.
 9. **Respond.**
 
-## One action, three kinds of request
+## Kinds of request
 
-`contact-form.php` uses a `$respond($ok, $message, $errors)` closure so one action handles all of these:
+When a form is sent in more than one way, give each its own action and put the checks and the work in a shared `_` file, as `sendContactForm()` in `_contact-form.php` does. It returns `ok`, `message` and `errors`; the actions only respond.
 
 **Normal form post.** Set a flash message (`$session->message()` / `$session->error()`) and redirect to the `return` URL that the form posted. Only local paths are accepted (starts with `/`, not `//`), so the action can't redirect visitors to another site.
 
@@ -67,27 +68,22 @@ Follow this order:
 </form>
 ```
 
-**fetch().** Send the header `X-Requested-With: XMLHttpRequest`, which sets `$config->ajax`. The action returns JSON:
+**Submito.** [Submito](https://submito.kreativan.dev) (`site/templates/lib/submito/`) validates a form in the browser from its HTML attributes and sends it with `fetch()`. Give `ui/form/form` the prop `'ajax' => '/actions/contact-form-ajax/'`; `assets/js/forms.js` does the rest, and `action` stays the fallback without JavaScript. The action returns JSON, with status `422` when it failed:
 
 ```json
-{ "ok": false, "message": "Please correct the errors below.", "errors": { "email": "Please enter a valid email address." } }
+{ "status": "error", "message": "", "errors": { "email": "Please enter a valid email address." }, "captcha": { "captcha": "4 + 7" } }
 ```
 
-**htmx.** htmx sends `HX-Request: true`, not `X-Requested-With`, so `$config->ajax` is false. Detect it with `($_SERVER['HTTP_HX_REQUEST'] ?? '') === 'true'` and return the form component again, with errors and the visitor's input:
-
-```php
-return component('elements/contact-form', ['errors' => $errors, 'values' => compact('name', 'email', 'message')]);
-```
-
-```html
-<form hx-post="/actions/contact-form/" hx-swap="outerHTML">…</form>
-```
+- `message` is shown in a dialog, `errors` at the fields. Leave `message` empty when there are field errors, or both appear.
+- `captcha` is only for forms with a captcha field: field name => `captchaQuestion()`. A question can be answered once, so the form needs the new one.
+- Both actions check the same CSRF token, which is named after the form's `action`. Don't reset it in the AJAX action: the form stays on the page.
+- Submito doesn't send `X-Requested-With`, so `$config->ajax` is false.
 
 ## The form side
 
 - The form markup is a component: `elements/contact-form`, or `<page>/…` when one page uses it. See [Components](components.md).
 - It renders the CSRF input, the honeypot and the hidden `return` field.
-- It accepts `errors` and `values` props, so an htmx response can render it again.
+- It accepts `errors` and `values` props, so it can be rendered again after a failed submission.
 - Its field names match the names the action reads.
 
 ## Flash messages
@@ -104,4 +100,4 @@ After a normal form post, the visitor lands back on the page with a flash messag
 - [ ] Every input is sanitized and length-limited; required fields are validated.
 - [ ] Redirects go to local paths only.
 - [ ] Failures are logged; visitors see a general message.
-- [ ] Works as a normal post, and with fetch or htmx if the form uses them.
+- [ ] Works as a normal post, and with Submito if the form uses it.

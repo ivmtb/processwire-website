@@ -97,7 +97,7 @@ $docs = 'https://processwire.com/docs/';
 $examples = [
 	'main' => ['Main Menu', [
 		['Home', Website::linkPage, 1, '', 0, []],
-		['Documentation', Website::linkExternal, 0, $docs, 0, [
+		['ProcessWire', Website::linkExternal, 0, $docs, 0, [
 			['Getting started', Website::linkExternal, 0, $docs . 'start/', 0, []],
 			['API reference', Website::linkExternal, 0, 'https://processwire.com/api/ref/', 0, [
 				['$pages', Website::linkExternal, 0, 'https://processwire.com/api/ref/pages/', 0, []],
@@ -105,11 +105,6 @@ $examples = [
 				['$sanitizer', Website::linkExternal, 0, 'https://processwire.com/api/ref/sanitizer/', 0, []],
 			]],
 			['Tutorials', Website::linkExternal, 0, $docs . 'tutorials/', 0, []],
-		]],
-		['Community', Website::linkExternal, 0, 'https://processwire.com/talk/', 1, [
-			['Forum', Website::linkExternal, 0, 'https://processwire.com/talk/', 1, []],
-			['Blog', Website::linkExternal, 0, 'https://processwire.com/blog/', 1, []],
-			['Modules', Website::linkExternal, 0, 'https://processwire.com/modules/', 1, []],
 		]],
 	]],
 	'footer' => ['Footer Menu', [

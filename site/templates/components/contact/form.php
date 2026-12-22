@@ -5,8 +5,8 @@ namespace ProcessWire;
 /**
  * Component: contact form
  *
- * Form that posts to /actions/contact-form/, with the messages the action leaves in the
- * session when it redirects back here.
+ * Sent by Submito to /actions/contact-form-ajax/. Without JavaScript it posts to
+ * /actions/contact-form/, which redirects back here and leaves its messages in the session.
  *
  * ~~~~~
  * <?= component('contact/form') ?>
@@ -33,6 +33,7 @@ $session->removeNotices(); // shown once
 <?= component('ui/form/form', [
 	'id' => 'contact',
 	'action' => $config->urls->root . 'actions/contact-form/',
+	'ajax' => $config->urls->root . 'actions/contact-form-ajax/',
 	'honeypot' => true,
 	'return' => $page->url,
 	'submit' => 'Send',
