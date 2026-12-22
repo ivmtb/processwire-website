@@ -1,21 +1,8 @@
 # ProcessWire website starter
 
-A starting point for client websites, built on [ProcessWire](https://processwire.com/) 3 with a SQLite database, Bootstrap 6 and Sass. One script sets up a new project on your computer, another packages the finished site so that it can be installed on a hosting server from the browser. No database server is needed.
+A starting point for client websites, built on [ProcessWire](https://processwire.com/) 3 with a SQLite database, Bootstrap 6 and Sass. No database server is needed.
 
-## Requirements
-
-**Your computer**
-
-- [DDEV](https://ddev.com/get-started/) and a running Docker
-- Git
-
-**The hosting server**
-
-- Apache or LiteSpeed with `.htaccess` and `mod_rewrite` turned on (nginx does not work)
-- PHP 8.1 or newer with `pdo_sqlite`, `gd`, `zip`, `mbstring`, `dom` and `fileinfo`
-- SQLite 3.35 or newer
-
-The installer checks the server before it installs anything.
+`setup.sh` sets up a new project on your computer. `package.sh` packages the finished site, so that it can be installed on a hosting server from the browser.
 
 ## Install on your computer
 
@@ -36,6 +23,14 @@ The script also replaces the starter's git history with a new repository and rem
 git remote add origin <new repository>
 git push -u origin main
 ```
+
+## Work on the site
+
+```bash
+ddev start
+```
+
+The website runs at `https://my-client.ddev.site/`, the admin at `https://my-client.ddev.site/admin/`. Stop it with `ddev stop`.
 
 The database and uploaded files are not in git. Back up `site/assets/database/` and `site/assets/files/` separately.
 

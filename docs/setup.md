@@ -17,7 +17,7 @@ The script asks for the admin password. After that the site runs at `https://my-
 3. Writes new salts, the database file name, the host name and the install date to `site/config.php`.
 4. Sets the admin password and runs the migrations.
 5. Checks that `/` and `/admin/` load.
-6. Removes the setup files (`setup.sh`, `.setup/` and this page), deletes the starter's git history and commits everything to a new repository, on the branch `main`.
+6. Removes the setup files (`setup.sh`, `.setup/` and this page), replaces `README.md` with `.setup/README.md`, deletes the starter's git history and commits everything to a new repository, on the branch `main`.
 
 This last step only runs when `origin` is the starter repository and there are no commits or stashes of your own. If the starter repository moves, change `starter_repo` in `setup.sh`.
 

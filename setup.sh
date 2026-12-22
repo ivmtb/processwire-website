@@ -37,7 +37,10 @@ fresh_git() {
 	mkdir .git.old/setup-files
 	mv setup.sh .setup docs/setup.md .git.old/setup-files/
 	cp docs/README.md .git.old/setup-files/README.md
+	cp README.md .git.old/setup-files/project-README.md
 	sed '/](setup\.md)/d' .git.old/setup-files/README.md > docs/README.md
+	# the project's own README, with only the steps to install the website on a server
+	sed "s/{{name}}/$name/g" .git.old/setup-files/.setup/README.md > README.md
 	if git init -q && git symbolic-ref HEAD refs/heads/main \
 		&& mkdir -p .git/info && echo '/.git.old/' >> .git/info/exclude \
 		&& git add -A && git commit -q -m "Start $name"; then
@@ -56,6 +59,7 @@ restore_git() {
 	if [[ -e $files/.setup ]]; then mv $files/.setup .setup; fi
 	if [[ -e $files/setup.md ]]; then mv $files/setup.md docs/setup.md; fi
 	if [[ -e $files/README.md ]]; then mv $files/README.md docs/README.md; fi
+	if [[ -e $files/project-README.md ]]; then mv $files/project-README.md README.md; fi
 	rm -rf $files .git
 	mv .git.old .git
 }
