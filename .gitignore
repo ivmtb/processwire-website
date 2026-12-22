@@ -13,6 +13,7 @@
 # Local config overrides
 /site/config-dev.php
 /site/config-local.php
+/site/config.prod.php
 
 # Composer
 /vendor/

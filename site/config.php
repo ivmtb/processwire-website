@@ -144,3 +144,12 @@ $config->httpHosts = array('processwire-website.ddev.site');
  */
 $config->debug = true;
 
+/*** ENVIRONMENT OVERRIDES ***************************************************************/
+
+// Production settings: when /site/config.prod.php exists, its values override those above.
+// The file is not in git. It only needs the values that differ, such as debug, httpHosts and db*.
+// Start it with: <?php namespace ProcessWire;
+// Keep this at the bottom of the file, so that nothing after it can undo the overrides.
+if(is_file(__DIR__ . '/config.prod.php')) {
+	require(__DIR__ . '/config.prod.php');
+}
