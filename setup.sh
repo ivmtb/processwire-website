@@ -4,7 +4,8 @@
 #
 # Asks for the admin password, then starts DDEV, creates the SQLite database from
 # .setup/starter.sqlite, generates new salts and runs the migrations.
-# The project is named after its folder. The starter's git history is replaced with a new repository. See docs/setup.md.
+# The project is named after its folder. At the end the starter's git
+# history is replaced with a new repository, and the setup files are removed. See docs/setup.md.
 
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -17,7 +18,7 @@ starter_repo='ivmtb/processwire-website'
 
 # ─── Git ─────────────────────────────────────────────────────────────
 
-# Replace the starter's git history with a new repository. Only in a clone of the starter
+# Replace the starter's git history with a new repository, without the setup files. Only in a clone of the starter
 # without own commits or stashes, so that no work can get lost.
 fresh_git() {
 	local origin
@@ -33,6 +34,10 @@ fresh_git() {
 	step "Starting a new git repository"
 	# the old history is deleted last: cleanup() puts it back when something fails
 	mv .git .git.old
+	mkdir .git.old/setup-files
+	mv setup.sh .setup docs/setup.md .git.old/setup-files/
+	cp docs/README.md .git.old/setup-files/README.md
+	sed '/](setup\.md)/d' .git.old/setup-files/README.md > docs/README.md
 	if git init -q && git symbolic-ref HEAD refs/heads/main \
 		&& mkdir -p .git/info && echo '/.git.old/' >> .git/info/exclude \
 		&& git add -A && git commit -q -m "Start $name"; then
@@ -46,7 +51,12 @@ fresh_git() {
 
 restore_git() {
 	[[ -d .git.old ]] || return 0
-	rm -rf .git
+	local files=.git.old/setup-files
+	if [[ -e $files/setup.sh ]]; then mv $files/setup.sh setup.sh; fi
+	if [[ -e $files/.setup ]]; then mv $files/.setup .setup; fi
+	if [[ -e $files/setup.md ]]; then mv $files/setup.md docs/setup.md; fi
+	if [[ -e $files/README.md ]]; then mv $files/README.md docs/README.md; fi
+	rm -rf $files .git
 	mv .git.old .git
 }
 
