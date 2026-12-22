@@ -18,7 +18,7 @@ $sections = $page->children();
 
 <main id="content">
 
-	<?= component('hero', [
+	<?= component('home/hero', [
 		'title' => $page->title,
 		'summary' => $page->summary,
 		'image' => pageImage($page),

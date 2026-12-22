@@ -3,24 +3,25 @@
 namespace ProcessWire;
 
 /**
- * Render a component from /site/templates/components/{name}/view.php
+ * Render a component from /site/templates/components/{name}.php
  *
  * Each prop is available in the view as its own variable, and all props together
  * as `$props`. ProcessWire API variables ($page, $pages, $config, $sanitizer, ...)
  * are available too.
  *
  * ~~~~~
- * <?= component('navbar') ?>
+ * <?= component('global/navbar') ?>
+ * <?= component('global/navbar.php') ?>
  * <?= component('card', ['title' => $item->title, 'url' => $item->url]) ?>
  * <?= component('cards/product', ['product' => $item]) ?>
  * ~~~~~
  *
- * In components/card/view.php:
+ * In components/card.php:
  * ~~~~~
  * <a href="<?= $url ?>"><?= $title ?? 'Untitled' ?></a>
  * ~~~~~
  *
- * @param string $name Component name: folder in /components/, may include subfolders (e.g. 'cards/product')
+ * @param string $name Component name: file in /components/, with or without .php, may include subfolders (e.g. 'cards/product')
  * @param array $props Variables passed to the component view
  * @return string Rendered markup
  * @throws WireException When the component doesn't exist and $config->debug is on
@@ -30,13 +31,14 @@ function component(string $name, array $props = []): string {
 
 	$config = wire()->config;
 	$name = trim($name, '/');
+	if (substr($name, -4) === '.php') $name = substr($name, 0, -4);
 
 	// only allow simple names and subfolders, no path traversal
 	if (!preg_match('{^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$}', $name)) {
 		throw new WireException("Invalid component name: '$name'");
 	}
 
-	$file = $config->paths->templates . "components/$name/view.php";
+	$file = $config->paths->templates . "components/$name.php";
 
 	if (!is_file($file)) {
 		$error = "Component not found: '$name' ($file)";

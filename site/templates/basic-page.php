@@ -20,7 +20,7 @@ $image = pageImage($page);
 
 	<article class="py-5">
 		<div class="container">
-			<?= component('breadcrumbs') ?>
+			<?= component('global/breadcrumbs') ?>
 
 			<div class="row">
 				<div class="lg:col-8">

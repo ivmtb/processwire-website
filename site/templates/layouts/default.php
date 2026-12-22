@@ -24,7 +24,7 @@ namespace ProcessWire;
 
 <body id="html-body" class="d-flex flex-column min-vh-100">
 
-  <?= component('navbar', [
+  <?= component('global/navbar', [
     'cta' => ['label' => 'Get started', 'url' => 'https://processwire.com/docs/start/', 'newTab' => true],
   ]) ?>
 
@@ -32,7 +32,7 @@ namespace ProcessWire;
     <!-- slot: template files replace this -->
   </main>
 
-  <?= component('footer') ?>
+  <?= component('global/footer') ?>
 
 </body>
 
