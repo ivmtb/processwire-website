@@ -64,7 +64,7 @@ One action can serve all three kinds of request. Use a `$respond` closure like t
 - **fetch():** send the header `X-Requested-With: XMLHttpRequest`, which sets `$config->ajax`. Return JSON with the shape `['ok' => bool, 'message' => string, 'errors' => [field => message]]`.
 - **htmx:** htmx sends `HX-Request: true`, not `X-Requested-With`, so `$config->ajax` is false. Detect it with `($_SERVER['HTTP_HX_REQUEST'] ?? '') === 'true'` and return HTML, ideally a component: `return component('elements/contact-form', ['errors' => $errors, 'values' => $values]);`. The form uses `hx-post="/actions/contact-form/"` and `hx-swap="outerHTML"`. For htmx attributes, response headers and swap strategies, follow the `htmx-guidance` skill (htmx 4); use `htmx-debugging` when a request doesn't fire or a swap doesn't happen.
 
-When a form posts normally, the page it returns to must show the flash messages. Render `$session->messages()` and `$session->errors()` (or `$notices`) in a `global/` component that the layout includes.
+When a form posts normally, the page it returns to must show the flash messages. Render `$session->messages('all')` and `$session->errors('all')` (without `'all'` they are empty after the redirect), then call `$session->removeNotices()`, in a `global/` component that the layout includes.
 
 ## Forms that call an action
 

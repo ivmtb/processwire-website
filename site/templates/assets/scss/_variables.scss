@@ -2,7 +2,8 @@
 //
 // main.scss passes these to Bootstrap. For anything not listed here, see the with() maps in
 // main.scss and the names in lib/bootstrap/scss/ (_config.scss, _theme.scss, _root.scss).
-// The values below are Bootstrap's own defaults, except for the Inter font.
+// The values below are Bootstrap's own defaults, except for the Inter font and the spacing,
+// which is roomier.
 
 // Colors
 //
@@ -43,10 +44,55 @@ $line-height: 1.5;
 $heading-font-weight: 500;
 $heading-line-height: 1.2;
 
-// Shape and spacing
+// Shape
 
 $radius: .5rem;                // base of all rounded corners, 0 = square
 $border-width: 1px;
-$spacer: 1rem;                 // base of the m-*, p-* and gap-* scale
 $enable-shadows: true;
 $enable-gradients: true;
+
+// Spacing
+//
+// $spacer is the base: 1.125rem makes the whole scale 12.5% larger, .875rem tighter.
+
+$spacer: 1rem;
+
+// Scale of the margin, padding and gap classes: m-*, p-*, gap-*, g-* (mb-6, py-8, gap-4, …).
+// Components use the small steps too, so keep 1 to 5 modest.
+$spacers: (
+	0: 0,
+	1: $spacer * .25,            // 4px
+	2: $spacer * .5,             // 8px
+	3: $spacer * .75,            // 12px
+	4: $spacer,                  // 16px
+	5: $spacer * 1.5,            // 24px
+	6: $spacer * 2,              // 32px
+	7: $spacer * 2.5,            // 40px
+	8: $spacer * 3,              // 48px
+	9: $spacer * 4,              // 64px
+	10: $spacer * 5,             // 80px
+	11: $spacer * 6,             // 96px
+	12: $spacer * 8,             // 128px
+);
+
+// Space above and below page sections: clamp(phone, fluid, desktop)
+$section-padding: clamp(4rem, 8vw, 7rem);      // class "section"
+$section-padding-lg: clamp(5rem, 12vw, 10rem); // class "section-lg", e.g. the hero
+
+// Layout
+$container-padding: 1.5rem;    // space between the content and the screen edge
+$grid-gutter: 2rem;            // space between columns
+
+// Text
+$heading-margin: .75rem;       // below headings
+$paragraph-margin: 1.25rem;    // below paragraphs
+
+// Components
+$card-padding: 2rem;
+$control-padding-y: .5rem;     // buttons and inputs
+$control-padding-x: 1.125rem;
+$control-height: 2.75rem;      // minimum height
+$control-lg-padding-y: .75rem; // btn-lg
+$control-lg-padding-x: 1.75rem;
+$control-lg-height: 3.25rem;
+$navbar-padding-y: 1rem;

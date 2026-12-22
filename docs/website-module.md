@@ -26,6 +26,7 @@ site/modules/Website/
 
 - None of these templates has a template file, so they're never viewable on the front end.
 - `system`, `options`, `menus`, every option list and its records have **system status**: they can't be deleted, trashed, moved or renamed. Code finds them by name.
+- The system page always stays last under the homepage, directly before Admin. A hook (`Website::sortSystemPage()`) restores that when a page under the homepage is added, moved or sorted.
 - Menus and menu items are content and stay editable. See [Menus](menus.md).
 - All of these pages are created in `migrations/afterData.php`. Their ids differ per environment, so never hard-code ids.
 
@@ -63,7 +64,11 @@ To add a setting:
 
 The field `seo` (`migrations/fields/seo.php`) is a Fieldset (Page) shown as a tab in the page editor, with its own `title`, `summary` (labelled Description) and `image`. The `global/meta` component reads it and falls back to the page's own fields when a value is empty.
 
-It's on the `home` and `basic-page` templates. To add it to another template, add `'seo'` to `fields` in that template's file in `migrations/templates/`, listing the template's other fields first to keep their order.
+It's on the `home`, `basic-page` and `contact` templates. To add it to another template, add `'seo'` to `fields` in that template's file in `migrations/templates/`, listing the template's other fields first to keep their order.
+
+## Contact page
+
+The `contact` template (`title`, `summary`, `body`, `seo`) can be used by one page only (`noParents` is `-1`). `migrations/afterData.php` creates that page at `/contact/` when no page uses the template. Editors can rename or move it. `site/templates/contact.php` renders it with the `contact/form` component, which posts to the [contact-form action](actions.md); the message is sent to `$config->adminEmail`.
 
 ## Option lists
 

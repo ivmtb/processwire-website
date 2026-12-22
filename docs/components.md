@@ -77,7 +77,7 @@ $title = $props['title'] ?? '';
 if (!count($items)) return;
 
 ?>
-<section class="py-5">
+<section class="section">
 	…
 </section>
 ```

@@ -115,7 +115,7 @@ $attributes = array_merge([
 	<?php endif; ?>
 	<?= $hidden ?>
 
-	<div class="row g-3">
+	<div class="row g-5">
 		<?php foreach ($columns as $column): ?>
 			<div<?= htmlAttributes(['class' => $column['class']]) ?>>
 				<?= $column['html'] ?>

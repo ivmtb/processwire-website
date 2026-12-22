@@ -31,6 +31,11 @@ for any schema change. Names used in code are constants on `Website` (`Website::
 - All these pages are created in `migrations/afterData.php`, idempotently. Never hardcode page
   ids: they differ per environment. Find pages by name through the API below.
 
+- The module keeps `/system/` last under the homepage, directly before Admin
+  (`Website::sortSystemPage()`, hooked to pages added, moved or sorted there).
+- `/contact/` (template `contact`, one page only) is created in `afterData.php` when no page
+  uses the template.
+
 ## API (`$website`, or `wire('website')`)
 
 ```php

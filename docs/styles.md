@@ -27,7 +27,8 @@ $radius: 0;
 | Theme colors | `$primary`, `$secondary`, `$accent`, `$success`, `$danger`, `$warning`, `$info`, `$gray` |
 | Page | `$body-bg`, `$body-color`, `$border-color`, `$link-color`, `$link-decoration`, `$heading-color` |
 | Fonts | `$font-body`, `$font-heading`, `$font-mono`, `$font-size`, `$font-weight`, `$line-height`, `$heading-font-weight`, `$heading-line-height` |
-| Shape and spacing | `$radius`, `$border-width`, `$spacer`, `$enable-shadows`, `$enable-gradients` |
+| Shape | `$radius`, `$border-width`, `$enable-shadows`, `$enable-gradients` |
+| Spacing | `$spacer` (base), `$spacers` (scale of `m-*`, `p-*`, `gap-*`, `g-*`), `$section-padding` and `$section-padding-lg` (classes `section`, `section-lg`), `$container-padding`, `$grid-gutter`, `$heading-margin`, `$paragraph-margin`, `$card-padding`, `$control-*` (buttons and inputs), `$navbar-padding-y` |
 
 - Colors can be in any format. Shades, borders, subtle backgrounds, focus rings and the text color on top (white or dark) follow from each one.
 - `$secondary: null` keeps Bootstrap's neutral gray, and `$font-heading: null` uses the body font.

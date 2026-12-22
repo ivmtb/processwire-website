@@ -32,6 +32,9 @@ class Website extends WireData implements Module {
 	const template_collection = 'collection';
 	const template_record = 'record';
 
+	/** Contact page template (migrations/templates/), used by one page only */
+	const template_contact = 'contact';
+
 	/** Menus (migrations/templates/), the "menus" collection under the system page */
 	const template_menu = 'menu';
 	const template_menu_item = 'menu-item';
@@ -85,6 +88,72 @@ class Website extends WireData implements Module {
 
 	public function ready(): void {
 		$this->addHook('/' . self::actionsName . '/{action}/?', $this, 'executeAction');
+		$this->addHookAfter('Pages::added, Pages::moved, Pages::sorted', $this, 'hookKeepSystemPageLast');
+	}
+
+	/**
+	 * Keep the system page last when a child of the homepage is added, moved or sorted
+	 *
+	 * @param HookEvent $event Pages::added($page), Pages::moved($page), Pages::sorted($page, $children)
+	 *
+	 */
+	protected function hookKeepSystemPageLast(HookEvent $event): void {
+		$page = $event->arguments(0);
+		if (!$page instanceof Page) return;
+		$rootId = $this->wire()->config->rootPageID;
+		if ($page->parent_id !== $rootId && $page->id !== $rootId) return;
+		if (!$this->sortSystemPage() || $page->id === $rootId) return;
+
+		// a new page isn't in the page cache yet: without this, saving it again in the same
+		// request would write its old sort value back
+		$query = $this->wire()->database->prepare('SELECT sort FROM pages WHERE id=:id');
+		$query->bindValue(':id', $page->id, \PDO::PARAM_INT);
+		$query->execute();
+		$page->setQuietly('sort', (int) $query->fetchColumn());
+		$page->untrackChange('sort');
+	}
+
+	/**
+	 * Move the system page behind all other pages under the homepage, directly before the
+	 * admin page and the trash
+	 *
+	 * The other pages keep their order. Does nothing when the order is right already, or when
+	 * the homepage's children aren't sorted manually.
+	 *
+	 * @return int Number of pages whose sort value changed
+	 *
+	 */
+	public function sortSystemPage(): int {
+		$config = $this->wire()->config;
+		$database = $this->wire()->database;
+		$pages = $this->wire()->pages;
+		$home = $pages->get($config->rootPageID);
+		$system = $this->systemPage();
+		if (!$system->id || $system->parent_id !== $home->id || $home->sortfield() !== 'sort') return 0;
+
+		$query = $database->prepare('SELECT id, sort FROM pages WHERE parent_id=:parent_id ORDER BY sort, id');
+		$query->bindValue(':parent_id', $home->id, \PDO::PARAM_INT);
+		$query->execute();
+		$sorts = array_map('intval', $query->fetchAll(\PDO::FETCH_KEY_PAIR));
+
+		$last = [$system->id, $config->adminRootPageID, $config->trashPageID];
+		$order = array_keys($sorts);
+		$sorted = array_merge(array_diff($order, $last), array_intersect($last, $order));
+		if ($sorted === $order && count(array_unique($sorts)) === count($sorts)) return 0;
+
+		$changed = 0;
+		$query = $database->prepare('UPDATE pages SET sort=:sort WHERE id=:id');
+		foreach ($sorted as $sort => $id) {
+			if ($sorts[$id] === $sort) continue;
+			$query->bindValue(':sort', $sort, \PDO::PARAM_INT);
+			$query->bindValue(':id', $id, \PDO::PARAM_INT);
+			$query->execute();
+			$changed++;
+		}
+
+		// updates the sort value of pages in memory; calls the hook again, which finds nothing to do
+		if ($changed) $pages->sorted($home, true, $changed);
+		return $changed;
 	}
 
 	/**

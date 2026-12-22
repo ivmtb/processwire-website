@@ -28,7 +28,7 @@ $sections = $page->children();
 	]) ?>
 
 	<?php if ($page->body): ?>
-		<section class="py-5">
+		<section class="section">
 			<div class="container">
 				<div class="row">
 					<div class="lg:col-8">

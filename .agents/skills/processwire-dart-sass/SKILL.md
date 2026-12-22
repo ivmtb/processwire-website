@@ -43,6 +43,9 @@ mode only), and returns the URL with a `?v=` query. Do not also wrap it in `$con
   that part from the CSS; if a class is missing from `main.css`, check whether its line is commented out.
 - Change colors, fonts, radius and similar basics in `assets/scss/_variables.scss`. `main.scss` passes
   them to Bootstrap (`_theme-colors.scss` builds the theme color maps from them).
+- Spacing is in `_variables.scss` too: the `$spacers` scale (not Bootstrap's: `4` = 1rem, `6` = 2rem,
+  `8` = 3rem), gutters, control and card padding. Give page sections `class="section"` (or
+  `section-lg` for a hero) instead of `py-*`; both are responsive.
 - Configure anything else in Bootstrap through `with()` on the `config` or `theme` line, which must stay above the
   other parts. The names are in `lib/bootstrap/scss/_config.scss` and `_theme.scss`:
 

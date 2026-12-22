@@ -17,6 +17,7 @@ namespace ProcessWire;
  *     link-type/           records page | external (field link_type)
  *   menus/                 collection of menus
  *     main/, footer/       menus, with example items (and dropdowns) on first run
+ * /contact/                the only page with the template contact
  */
 $rm = rockmigrations();
 $pages = wire()->pages;
@@ -47,6 +48,13 @@ $system = $rm->createPage(
 	status: ['hidden'],
 );
 $lock($system);
+
+// ─── Contact page ────────────────────────────────────────────────────
+
+// Looked up by template, not by name: editors may rename, move or trash it
+if (!$pages->get('template=' . Website::template_contact . ', include=all')->id) {
+	$child($pages->get(1), Website::template_contact, 'contact', ['title' => 'Contact']);
+}
 
 // ─── Options ─────────────────────────────────────────────────────────
 
@@ -159,3 +167,10 @@ foreach ($examples as $name => [$title, $items]) {
 	}
 	$seed("submenus:$name");
 }
+
+// ─── Page order ──────────────────────────────────────────────────────
+
+// System page last, before Admin. The module's hooks keep it there.
+/** @var Website $website */
+$website = $modules->get('Website');
+$website->sortSystemPage();

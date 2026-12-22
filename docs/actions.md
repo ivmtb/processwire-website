@@ -92,9 +92,9 @@ return component('elements/contact-form', ['errors' => $errors, 'values' => comp
 
 ## Flash messages
 
-After a normal form post, the visitor lands back on the page with a flash message in the session. The page has to display it. Render `$session->messages()` and `$session->errors()` in a `global/` component that the layout includes.
+After a normal form post, the visitor lands back on the page with a flash message in the session. The page has to display it. Render `$session->messages('all')` and `$session->errors('all')` (without `'all'` they are empty after the redirect), then call `$session->removeNotices()`, in a `global/` component that the layout includes.
 
-> Not built yet: no layout or component displays flash messages at the moment, so normal (non-AJAX) form posts give no visible feedback.
+> Only `contact/form` does this so far, for its own form. There is no global component yet, so a normal (non-AJAX) form post from any other page gives no visible feedback.
 
 ## Checklist
 

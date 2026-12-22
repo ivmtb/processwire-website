@@ -41,8 +41,8 @@ if ($menu->id) {
 }
 
 ?>
-<footer class="border-top mt-auto py-4">
-	<div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+<footer class="border-top mt-auto py-8">
+	<div class="container d-flex flex-wrap align-items-center justify-content-between gap-5">
 
 		<a class="fw-semibold text-decoration-none" href="<?= $home->url ?>">
 			<?= $siteName ?>
@@ -50,7 +50,7 @@ if ($menu->id) {
 
 		<?php if ($links): ?>
 			<nav aria-label="Footer">
-				<ul class="list-unstyled d-flex flex-wrap gap-3 mb-0">
+				<ul class="list-unstyled d-flex flex-wrap gap-5 mb-0">
 					<?php foreach ($links as $item): ?>
 						<li><a class="fg-2 text-decoration-none" href="<?= $item->href() ?>" <?= $item->targetAttr() ?>><?= $item->label() ?></a></li>
 					<?php endforeach; ?>

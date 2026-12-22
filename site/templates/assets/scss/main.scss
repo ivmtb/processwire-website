@@ -24,6 +24,9 @@
 	$enable-shadows: site.$enable-shadows,
 	$enable-gradients: site.$enable-gradients,
 	$spacer: site.$spacer,
+	$spacers: site.$spacers,
+	$grid-gutter-x: site.$grid-gutter,
+	$container-padding-x: site.$container-padding * 2, // Bootstrap puts half on each side
 	$radius: site.$radius,
 	$border-width: site.$border-width,
 );
@@ -48,6 +51,14 @@
 		--link-color: site.$link-color,
 		--link-decoration: site.$link-decoration,
 		--border-color: site.$border-color,
+		--section-padding: site.$section-padding,
+		--section-padding-lg: site.$section-padding-lg,
+		--btn-input-padding-y: site.$control-padding-y,
+		--btn-input-padding-x: site.$control-padding-x,
+		--btn-input-min-height: site.$control-height,
+		--btn-input-lg-padding-y: site.$control-lg-padding-y,
+		--btn-input-lg-padding-x: site.$control-lg-padding-x,
+		--btn-input-lg-min-height: site.$control-lg-height,
 	),
 );
 
@@ -57,6 +68,8 @@
 		--heading-font-family: if(sass(site.$font-heading): meta.inspect(site.$font-heading); else: null),
 		--heading-font-weight: site.$heading-font-weight,
 		--heading-line-height: site.$heading-line-height,
+		--heading-margin-bottom: site.$heading-margin,
+		--paragraph-margin-bottom: site.$paragraph-margin,
 	),
 );
 @use "bootstrap/scss/content/lists";
@@ -100,14 +113,22 @@
 @use "bootstrap/scss/badge";
 @use "bootstrap/scss/breadcrumb";
 @use "bootstrap/scss/chip";
-@use "bootstrap/scss/card";
+@use "bootstrap/scss/card" with (
+	$card-tokens: (
+		--card-spacer-y: site.$card-padding,
+		--card-spacer-x: site.$card-padding,
+		--card-cap-padding-x: site.$card-padding,
+	),
+);
 @use "bootstrap/scss/carousel";
 @use "bootstrap/scss/dialog";
 @use "bootstrap/scss/menu"; // dropdowns, used by the site navbar
 @use "bootstrap/scss/list-group";
 @use "bootstrap/scss/nav"; // also tabs and pills
 @use "bootstrap/scss/nav-overflow";
-@use "bootstrap/scss/navbar"; // used by the site navbar
+@use "bootstrap/scss/navbar" with ( // used by the site navbar
+	$navbar-tokens: (--navbar-padding-y: site.$navbar-padding-y),
+);
 @use "bootstrap/scss/drawer"; // mobile menu in the site navbar
 @use "bootstrap/scss/pagination";
 @use "bootstrap/scss/placeholder";
@@ -115,7 +136,9 @@
 @use "bootstrap/scss/progress";
 @use "bootstrap/scss/spinner";
 @use "bootstrap/scss/stepper";
-@use "bootstrap/scss/toasts";
+@use "bootstrap/scss/toasts" with (
+	$toast-tokens: (--toast-spacing: site.$container-padding),
+);
 @use "bootstrap/scss/tooltip";
 @use "bootstrap/scss/transitions"; // fade and collapse
 
@@ -144,6 +167,18 @@
 }
 
 // Site styles
+
+// Space above and below page sections, set in _variables.scss. In a layer below the
+// utilities, so a class like pt-0 still wins.
+@layer layout {
+	.section { padding-block: var(--section-padding); }
+	.section-lg { padding-block: var(--section-padding-lg); }
+}
+
+// Breadcrumb links have padding for their hover background: line the text up with the content
+.breadcrumb {
+	margin-inline-start: calc(var(--breadcrumb-link-padding-x) * -1);
+}
 
 // Navbar dropdown toggles (components/navbar): chevron flips while the menu is open
 .nav-chevron {

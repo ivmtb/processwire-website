@@ -36,18 +36,18 @@ $image = $props['image'] ?? null;
 $actions = $props['actions'] ?? [];
 
 ?>
-<section class="hero py-5 bg-1">
-	<div class="container py-5">
-		<div class="row g-5 align-items-center">
+<section class="hero section-lg bg-1">
+	<div class="container">
+		<div class="row g-8 align-items-center">
 
 			<div class="<?= $image instanceof Pageimage ? 'lg:col-6' : 'lg:col-8' ?>">
-				<h1 class="fs-5xl fw-bold text-balance mb-3"><?= $title ?></h1>
+				<h1 class="fs-5xl fw-bold text-balance mb-5"><?= $title ?></h1>
 				<?php if ($summary): ?>
-					<p class="fs-xl fg-2 mb-4"><?= $summary ?></p>
+					<p class="fs-xl fg-2 mb-6"><?= $summary ?></p>
 				<?php endif; ?>
 
 				<?php if ($actions): ?>
-					<div class="d-flex flex-wrap gap-2">
+					<div class="d-flex flex-wrap gap-3">
 						<?php foreach ($actions as $action): ?>
 							<?php if (empty($action['label']) || empty($action['url'])) continue; ?>
 							<?php $style = ($action['style'] ?? 'solid') === 'outline' ? 'btn-outline' : 'btn-solid'; ?>

@@ -24,15 +24,16 @@ $current = $props['current'] ?? $page;
 if (!$current instanceof Page || $current->id === 1) return;
 
 ?>
-<nav aria-label="Breadcrumb">
+<nav class="mb-5" aria-label="Breadcrumb">
 	<ol class="breadcrumb">
 		<?php foreach ($current->parents() as $parent): ?>
 			<li class="breadcrumb-item">
-				<a href="<?= $parent->url ?>"><?= $parent->title ?></a>
+				<a class="breadcrumb-link" href="<?= $parent->url ?>"><?= $parent->title ?></a>
 			</li>
+			<li class="breadcrumb-divider" aria-hidden="true"></li>
 		<?php endforeach; ?>
-		<li class="breadcrumb-item active" aria-current="page">
-			<?= $current->title ?>
+		<li class="breadcrumb-item">
+			<span class="breadcrumb-link active" aria-current="page"><?= $current->title ?></span>
 		</li>
 	</ol>
 </nav>
