@@ -2,8 +2,8 @@
 #
 # Package this site for installation on a client's server: ./package.sh
 #
-# Creates .package/build/ with site.zip (encrypted) and install.php, and prints the install
-# code that the installer asks for. See docs/package.md.
+# Creates .package/build/ with site.zip (encrypted) and install.php, and prints the
+# link that opens the installer. See docs/package.md.
 
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -30,7 +30,7 @@ trap 'rm -f "$list"' EXIT
 	# everything in git, plus new files that are not ignored, without the development files
 	git ls-files -z --cached --others --exclude-standard -- . \
 		':!.agents' ':!.claude' ':!.ddev' ':!.setup' ':!.package' ':!.vscode' ':!docs' \
-		':!:.gitattributes' ':!:.gitignore' ':!:setup.sh' ':!:package.sh' ':!:skills-lock.json' \
+		':!:.gitattributes' ':!:.gitignore' ':!:setup.sh' ':!:package.sh' ':!:install-preview.php' ':!:skills-lock.json' \
 		':!:composer.json' ':!:composer.lock' ':!:package.json' ':!:package-lock.json' \
 		':!:AGENTS.md' ':!:CLAUDE.md' ':!:CONTRIBUTING.md' ':!:README.md' ':!:site/AGENTS.md' \
 		':!:site/config.example.php'

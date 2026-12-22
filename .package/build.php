@@ -121,6 +121,7 @@ if($secrets) {
 		. implode("\n  ", $secrets) . "\n";
 }
 echo "\nUpload:        .package/build/site.zip and .package/build/install.php\n";
-echo "Then open:     https://<client's domain>/install.php\n";
-echo 'Install code:  ' . implode('-', str_split($code, 5)) . "\n\n";
-echo "The code is not saved anywhere. Send it separately from the files.\n";
+$code = implode('-', str_split($code, 5));
+echo "Install link:  https://<client's domain>/install.php#$code\n\n";
+echo "The part after the # is the install code. It is not saved anywhere.\n";
+echo "Send the link separately from the files.\n";

@@ -408,67 +408,185 @@ header('Content-Type: text/html; charset=utf-8');
 	<meta name="robots" content="noindex">
 	<title>Install <?php echo h($package['name']); ?></title>
 	<style>
-		:root { color-scheme: light dark; --line: #8886; --accent: #1d5fd1; --bad: #b3261e; }
-		@media (prefers-color-scheme: dark) { :root { --accent: #8ab4f8; --bad: #f2b8b5; } }
+		:root {
+			color-scheme: light dark;
+			--page: #f6f8fa; --dots: #b7c3cf; --card: #fff; --bar: #f6f8fa; --edge: #b7c3cf; --line: #e2e7ed;
+			--text: #1c2430; --muted: #5c6774; --green: #1c7c4a; --mint: #8fd1a9; --live: #4ade80;
+			--field: #fff; --field-edge: #7d8b9a; --button: #2a3d55; --button-text: #fff; --bad: #a3271f; --bad-bg: #fdeeec;
+			--mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+		}
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--page: #14202e; --dots: #2a3d55; --card: #1b2a3b; --bar: #213348; --edge: #3d5470; --line: #2f435a;
+				--text: #e8edf2; --muted: #a9b6c4; --green: #8fd1a9;
+				--field: #14202e; --field-edge: #6b8099; --button: #8fd1a9; --button-text: #14202e; --bad: #ffb8b0; --bad-bg: #47262b;
+			}
+		}
 		* { box-sizing: border-box; }
-		body { font: 1rem/1.5 system-ui, sans-serif; margin: 0; padding: 3rem 1.25rem; }
-		main { max-width: 32rem; margin: auto; }
-		h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 1rem; }
-		label { display: block; font-weight: 600; margin-top: 1.25rem; }
-		input { display: block; width: 100%; font: inherit; padding: .6rem .7rem; margin-top: .3rem; border: 1px solid var(--line); border-radius: .4rem; }
-		small { font-weight: 400; opacity: .75; }
-		button { font: inherit; font-weight: 600; margin-top: 1.5rem; padding: .65rem 1.2rem; border: 0; border-radius: .4rem; background: var(--accent); color: Canvas; cursor: pointer; }
-		button:disabled { opacity: .5; cursor: default; }
-		a { color: var(--accent); }
-		.note { border-left: 3px solid var(--line); padding-left: .9rem; margin: 1.25rem 0; white-space: pre-line; }
-		.bad { border-color: var(--bad); color: var(--bad); }
-		[hidden] { display: none; }
+		[hidden] { display: none !important; }
+		html { overflow-x: hidden; }
+		body {
+			margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--text);
+			font: 1.0625rem/1.55 Manrope, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+			background: var(--page) radial-gradient(var(--dots) .85px, transparent 1px) 0 0 / 22px 22px;
+		}
+		main { width: 100%; max-width: 31rem; margin: auto; padding: 2rem 1.25rem 3rem; }
+
+		/* while installing, the spinner takes the place of the card; the card comes back with the result */
+		main { transition: opacity .3s ease-out .15s, transform .3s ease-out .15s, visibility 0s; }
+		.progress { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; text-align: center; background: radial-gradient(circle, var(--page) 9rem, transparent 18rem); opacity: 0; visibility: hidden; transition: opacity .2s ease-out, visibility 0s .2s; }
+		.progress:focus { outline: 0; }
+		[data-state="checking"] main, [data-state="installing"] main { opacity: 0; visibility: hidden; transform: scale(.97); transition: opacity .2s ease-out, transform .2s ease-out, visibility 0s .2s; }
+		[data-state="checking"] .progress, [data-state="installing"] .progress { opacity: 1; visibility: visible; transition: opacity .3s ease-out .15s, visibility 0s; }
+		.progress h2 { margin: 2rem 0 .5rem; font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+		.progress p { max-width: 24rem; margin: 0; color: var(--muted); text-wrap: balance; }
+		.spinner { position: relative; width: 5.5rem; height: 5.5rem; color: var(--green); }
+		.spinner svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-linecap: round; }
+		.spinner .track { opacity: .15; }
+		.spinner .outer { stroke-dasharray: 70 194; transform-origin: center; animation: spin 1.4s cubic-bezier(.5, .15, .5, .85) infinite; }
+		.spinner .inner-ring { stroke-dasharray: 40 124; opacity: .55; transform-origin: center; animation: spin 2.2s linear infinite reverse; }
+		.spinner .dot { fill: currentColor; stroke: none; transform-origin: center; animation: breathe 1.4s ease-in-out infinite alternate; }
+		@keyframes spin { to { transform: rotate(360deg); } }
+		@keyframes breathe { from { transform: scale(.7); opacity: .5; } }
+
+		.window { position: relative; background: var(--card); border: 1px solid var(--edge); border-radius: 1rem; overflow: hidden; box-shadow: 0 1.25rem 2.5rem -1.25rem rgba(42, 61, 85, .35); }
+		.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 1.75rem; font: .8125rem/1.5 var(--mono); color: var(--muted); background: var(--bar); border-bottom: 1px solid var(--line); }
+		.host { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+		.state { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+		.state::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--live); }
+		[data-state="checking"] .state::before, [data-state="installing"] .state::before { background: #e5a83b; animation: pulse .8s ease-in-out infinite alternate; }
+		[data-state="error"] .state::before { background: #d9483b; }
+		@keyframes pulse { to { opacity: .35; } }
+		.inner { padding: 1.75rem; }
+
+		h1 { font-size: 1.875rem; font-weight: 700; line-height: 1.15; letter-spacing: -.03em; margin: 0 0 .6rem; text-wrap: balance; }
+		h1:focus { outline: 0; }
+		p { margin: 0 0 1rem; }
+		.lead { color: var(--muted); margin-bottom: 1.5rem; }
+		.lead strong { color: var(--text); font-weight: 600; }
+		.field { display: block; font-weight: 600; margin-bottom: 1.1rem; }
+		.field small { font-size: .875rem; font-weight: 400; color: var(--muted); }
+		.field input { display: block; width: 100%; margin-top: .35rem; padding: .7rem .9rem; font: inherit; font-weight: 400; color: inherit; background: var(--field); border: 1px solid var(--field-edge); border-radius: .625rem; }
+		.show { display: flex; align-items: center; gap: .6rem; width: fit-content; color: var(--muted); cursor: pointer; }
+		.show input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--green); }
+		.button { display: block; width: 100%; margin-top: 1.5rem; padding: .85rem 1.5rem; font: inherit; font-weight: 600; text-align: center; text-decoration: none; color: var(--button-text); background: var(--button); border: 1px solid var(--button); border-radius: 999px; cursor: pointer; }
+		.button.second { margin-top: .75rem; color: var(--text); background: none; border-color: var(--field-edge); }
+		.button:disabled { opacity: .55; cursor: progress; }
+		a { color: inherit; }
+		:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+		.field input:focus-visible { outline-offset: 0; border-color: var(--green); }
+		.note { margin: 1.25rem 0; padding: .7rem .9rem; font-size: .875rem; line-height: 1.5; border-radius: .625rem; background: var(--bar); white-space: pre-line; overflow-wrap: anywhere; }
+		.credit { margin: 1.5rem 0 0; font-size: .875rem; text-align: center; color: var(--muted); }
+		.credit a { color: var(--text); font-weight: 600; text-underline-offset: .2em; }
+		.note.bad { color: var(--bad); background: var(--bad-bg); }
+		.inner > :last-child, #form > .note:last-child { margin-bottom: 0; }
+
+		@media (max-width: 30rem) {
+			main { padding-top: 1rem; }
+			.inner { padding: 1.35rem 1.25rem; }
+			.bar { padding-inline: 1.25rem; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.state::before { animation: none !important; }
+			main { transform: none !important; }
+			.spinner .outer, .spinner .inner-ring { animation: none; }
+			.spinner .dot { animation-duration: 2.5s; }
+		}
 	</style>
 </head>
-<body>
+<body data-state="<?php echo $problems ? 'error' : 'ready'; ?>">
 <main>
-	<h1>Install <?php echo h($package['name']); ?></h1>
-
+<div class="window">
+<div class="bar">
+	<span class="host"><?php echo h(isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : ''); ?></span>
+	<span class="state" id="state"><?php echo $problems ? 'not ready' : 'ready to install'; ?></span>
+</div>
+<div class="inner">
 <?php if($problems): ?>
-	<p>The website can't be installed yet:</p>
+	<h1>Your website can't be installed yet</h1>
+	<p class="lead">Fix the following, then check again.</p>
 <?php foreach($problems as $problem): ?>
 	<p class="note bad"><?php echo h($problem); ?></p>
 <?php endforeach; ?>
-	<p><a href="">Check again</a></p>
+	<button class="button" type="button" onclick="location.reload()">Check again</button>
 <?php else: ?>
+	<h1 id="heading" tabindex="-1">Set up your website</h1>
 	<form id="form">
-		<p>This server has what the website needs. Enter the install code you received and choose a password for the user "<?php echo h($package['admin']); ?>".</p>
+		<p class="lead">Choose the password you will use to edit your website. Your user name is <strong><?php echo h($package['admin']); ?></strong>.</p>
 <?php if(!$secure): ?>
-		<p class="note bad">This connection is not encrypted, so your password can be intercepted. If the domain has an SSL certificate, open this page with https:// instead.</p>
+		<p class="note bad">This connection is not encrypted, so your password can be intercepted. If your domain has an SSL certificate, <a id="https" href="">open this page with https</a> first.</p>
 <?php endif; ?>
-		<label>Install code
+		<label class="field" id="code">Install code <small>from your web developer</small>
 			<input name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false">
 		</label>
-		<label>New password <small>at least <?php echo INSTALL_MIN_PASSWORD; ?> characters</small>
+		<label class="field">Admin Password <small>at least <?php echo INSTALL_MIN_PASSWORD; ?> characters</small>
 			<input name="password" type="password" required minlength="<?php echo INSTALL_MIN_PASSWORD; ?>" autocomplete="new-password">
 		</label>
-		<label>Repeat password
+		<label class="field">Confirm Password
 			<input name="repeat" type="password" required autocomplete="new-password">
 		</label>
-		<button>Install</button>
+		<label class="show"><input type="checkbox" id="show"> Show passwords</label>
+		<button class="button">Install website</button>
 		<noscript><p class="note bad">Turn on JavaScript to use the installer.</p></noscript>
 	</form>
 	<p id="status" class="note" role="status" hidden></p>
 	<div id="done" hidden>
-		<p>The website is installed. The installer and site.zip were deleted from the server.</p>
-		<p><a id="home">Open the website</a></p>
-		<p><a id="admin">Log in to the admin</a> with the user name "<span id="user"></span>" and your new password.</p>
+		<p class="lead">Log in with the user name <strong id="user"></strong> and your new password. <span id="deleted">The installation files were deleted from the server.</span></p>
+		<a class="button" id="home">Open website</a>
+		<a class="button second" id="admin">Log in to the admin</a>
 	</div>
+<?php endif; ?>
+</div>
+</div>
+<p class="credit">Website by <a href="https://kreativan.dev" target="_blank" rel="noopener">kreativan.dev</a></p>
+</main>
 
+<?php if(!$problems): ?>
+<div class="progress" id="progress" role="status" tabindex="-1">
+	<div class="spinner" aria-hidden="true">
+		<svg viewBox="0 0 100 100">
+			<circle class="track" cx="50" cy="50" r="42" stroke-width="5"/>
+			<circle class="outer" cx="50" cy="50" r="42" stroke-width="5"/>
+			<circle class="inner-ring" cx="50" cy="50" r="26" stroke-width="4"/>
+			<circle class="dot" cx="50" cy="50" r="7"/>
+		</svg>
+	</div>
+	<h2 id="progress-text"></h2>
+	<p>This will take a few minutes. Please keep this page open.</p>
+</div>
 	<script>
 		const form = document.getElementById('form');
 		const button = form.querySelector('button');
 		const statusBox = document.getElementById('status');
+		const codeField = document.getElementById('code');
+
+		// the link from package.sh has the code after the "#", so that nobody has to type it
+		form.elements.code.value = decodeURIComponent(location.hash.slice(1));
+		codeField.hidden = form.elements.code.value !== '';
+
+		const https = document.getElementById('https');
+		if(https) https.href = location.href.replace(/^http:/, 'https:');
+
+		document.getElementById('show').addEventListener('change', event => {
+			for(const name of ['password', 'repeat']) form.elements[name].type = event.target.checked ? 'text' : 'password';
+		});
 
 		function show(text, bad) {
 			statusBox.textContent = text;
 			statusBox.classList.toggle('bad', !!bad);
 			statusBox.hidden = !text;
+		}
+
+		function setState(name, label) {
+			document.body.dataset.state = name;
+			document.getElementById('state').textContent = label;
+			// the card is hidden: keep the keyboard and screen readers out of it at once
+			document.querySelector('main').inert = ['checking', 'installing'].includes(name);
+		}
+
+		function showProgress(name, label, text) {
+			setState(name, label);
+			document.getElementById('progress-text').textContent = text;
 		}
 
 		async function post(action) {
@@ -508,19 +626,26 @@ header('Content-Type: text/html; charset=utf-8');
 
 		form.addEventListener('submit', async event => {
 			event.preventDefault();
-			if(form.password.value !== form.repeat.value) return show('The passwords are not the same.', true);
+			if(form.elements.password.value !== form.elements.repeat.value) return show('The passwords are not the same.', true);
 			button.disabled = true;
 			try {
-				show('Checking the server…');
+				show('');
+				showProgress('checking', 'checking', 'Checking the server…');
+				document.getElementById('progress').focus();
 				await check();
-				show('Installing. This can take a few minutes, please keep this page open…');
+				showProgress('installing', 'installing', 'Installing your website…');
 				const site = await post('install');
-				form.hidden = true;
 
+				setState('done', 'installed');
+				form.hidden = true;
 				document.getElementById('home').href = site.home;
 				document.getElementById('admin').href = site.admin;
 				document.getElementById('user').textContent = site.user;
+				document.getElementById('deleted').hidden = site.left.length > 0;
 				document.getElementById('done').hidden = false;
+				const heading = document.getElementById('heading');
+				heading.textContent = 'Your website is installed';
+				heading.focus();
 
 				const notes = [];
 				if(site.left.length) notes.push('Delete these files from the server yourself: ' + site.left.join(', '));
@@ -532,12 +657,14 @@ header('Content-Type: text/html; charset=utf-8');
 				if((await get(site.database)).ok) notes.push('Important: the database can be downloaded at ' + site.database + '. Take the website offline and contact your web developer.');
 				show(notes.join('\n'), notes.length > 0);
 			} catch(error) {
+				setState('error', 'not installed');
 				show(error.message, true);
+				if(error.message.includes('install code')) codeField.hidden = false;
 				button.disabled = false;
+				button.focus();
 			}
 		});
 	</script>
 <?php endif; ?>
-</main>
 </body>
 </html>
