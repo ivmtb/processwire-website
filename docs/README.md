@@ -5,6 +5,7 @@ How the front end of this ProcessWire site is put together. ProcessWire's own do
 | Doc | Covers |
 | --- | --- |
 | [Setup](setup.md) | Starting a new project with `setup.sh`, updating the starter database |
+| [Package](package.md) | Installing the finished site on a client's server with `package.sh` and `install.php` |
 | [Markup regions](markup-regions.md) | How template files fill the layout: region ids, `pw-*` attributes |
 | [Layouts](layouts.md) | Page frames in `site/templates/layouts/` and picking one with `$page->layout` |
 | [Components](components.md) | `component()`, the `global/`, `ui/`, `elements/` and page folders, how to write one |

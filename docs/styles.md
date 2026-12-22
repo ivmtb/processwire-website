@@ -62,7 +62,7 @@ It isn't in the repository. `.ddev/web-build/Dockerfile.sass` downloads it when 
 
 The production server doesn't need Sass. It serves the committed `main.css`.
 
-Turn debug off in `site/config-local.php` on the server. The file isn't in git, and `site/config.php` has debug on:
+Turn debug off in `site/config.prod.php` on the server. The file isn't in git, and `site/config.php` has debug on:
 
 ```php
 $config->debug = false;
