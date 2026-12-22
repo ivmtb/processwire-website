@@ -96,23 +96,31 @@ function languageCode(?Language $language = null): string {
 }
 
 /**
- * Import map: the names that JavaScript modules can use in import statements
+ * Make Bootstrap's JavaScript modules available to import statements
  *
- * Output it once per page, above the first module script. A name ending in a slash maps a
- * whole folder, and its path must end in a slash too.
+ * Outputs the import map, which tells the browser where names like "bootstrap/menu.js" and
+ * "@floating-ui/dom" (imported by Bootstrap's own files) are located. It loads nothing itself:
+ * assets/js/main.js decides which components are loaded.
+ *
+ * Call it once per page, above the first module script. Only for Bootstrap: other libraries
+ * get their own script tag in the layout, or in the "head" region of the pages that need them.
  *
  * ~~~~~
- * <?= importMap(['bootstrap/' => 'lib/bootstrap/js/dist/']) ?>
- * // in a module script: import "bootstrap/menu.js";
+ * <?= initBootstrap() ?>
  * ~~~~~
  *
- * @param array $imports Import names and their paths, relative to /site/templates/
  * @return string Script tag
  *
  */
-function importMap(array $imports): string {
+function initBootstrap(): string {
 	$url = wire()->config->urls->templates;
+	$imports = [
+		'bootstrap/' => 'lib/bootstrap/js/dist/',
+		'@floating-ui/dom' => 'lib/floating-ui/dom.js', // menu, tooltip, popover, datepicker
+		'@floating-ui/core' => 'lib/floating-ui/core.js', // used by @floating-ui/dom
+		'vanilla-calendar-pro' => 'lib/vanilla-calendar-pro/index.js', // datepicker
+	];
 	$imports = array_map(fn(string $path) => $url . $path, $imports);
-	$json = json_encode(['imports' => (object) $imports], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
+	$json = json_encode(['imports' => $imports], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
 	return "<script type=\"importmap\">$json</script>";
 }

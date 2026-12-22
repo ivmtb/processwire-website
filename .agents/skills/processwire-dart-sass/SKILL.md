@@ -24,7 +24,7 @@ The layout does it like this:
 
 ```php
 <link rel="stylesheet" href="<?= $sass->compile('assets/scss/main.scss', 'assets/css/main.css') ?>">
-<script type="importmap">…</script> <!-- "bootstrap/", "@floating-ui/dom", … → lib/ -->
+<?= initBootstrap() ?>
 <script type="module" src="<?= $config->versionUrl($config->urls->templates . 'assets/js/main.js', true) ?>"></script>
 ```
 
@@ -92,7 +92,7 @@ Modern CSS (`oklch()`, `color-mix()`, nesting, `@layer`, container queries) is f
   `lib/bootstrap/js/dist/`. Only `drawer` and `menu` are on; uncomment the line of any other
   component you use, or it silently does nothing. Don't also load Bootstrap's bundle:
   every component would run twice. Floating UI and vanilla-calendar-pro live in `lib/` and are
-  resolved by the import map in the layout.
+  resolved by the import map that `initBootstrap()` (`_func.php`) outputs.
 - There is no UMD build and no jQuery. Importing a component activates its `data-bs-*` attributes
   (toggles: `dialog`, `drawer`, `menu`, `collapse`, `tab`, `tooltip`, `popover`, `combobox`,
   `datepicker`, `toggler`, `button`, `nav-overflow`).

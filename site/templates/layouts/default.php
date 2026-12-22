@@ -14,19 +14,13 @@ namespace ProcessWire;
   <?= component('global/meta', is_array($page->metaTags) ? $page->metaTags : []) ?>
 
   <link rel="preload" href="<?= $config->urls->templates ?>assets/fonts/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+
   <link rel="stylesheet" href="<?= $sass->compile('assets/scss/main.scss', 'assets/css/main.css') ?>">
-  <?php
-  // Names used by import statements. Has to stay above the first module script. 
-  ?>
-  <?php
-  echo importMap([
-    'bootstrap/' => 'lib/bootstrap/js/dist/',
-    '@floating-ui/dom' => 'lib/floating-ui/dom.js',
-    '@floating-ui/core' => 'lib/floating-ui/core.js',
-    'vanilla-calendar-pro' => 'lib/vanilla-calendar-pro/index.js',
-  ]) ?>
+
+  <?= initBootstrap() ?>
 
   <script type="module" src="<?= $config->versionUrl($config->urls->templates . 'assets/js/main.js', true) ?>"></script>
+
   <script defer src="<?= $config->versionUrl($config->urls->templates . 'lib/htmx/htmx.min.js', true) ?>"></script>
 
   <region id="head"></region>

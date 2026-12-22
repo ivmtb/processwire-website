@@ -8,7 +8,7 @@
 // a script: import Dialog from "bootstrap/dialog.js";
 //
 // This is separate from the styles: also check the component's line in assets/scss/main.scss.
-// The names "bootstrap/…" are defined in the import map in layouts/default.php.
+// The names "bootstrap/…" are defined in initBootstrap() in _func.php.
 
 // Used by the site navbar
 import "bootstrap/drawer.js"; // mobile menu

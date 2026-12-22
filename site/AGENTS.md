@@ -73,7 +73,7 @@ Ask the site owner how components should work before building on them.
 | `templates/assets/js/` | Other site scripts. |
 | `templates/assets/images/` | Site images (logos, icons, backgrounds), not content images. |
 | `templates/lib/bootstrap/` | Bootstrap 6.0.0-alpha.2: Sass source and JS modules (`js/dist/`). Never edit. |
-| `templates/lib/floating-ui/`, `templates/lib/vanilla-calendar-pro/` | Dependencies of Bootstrap's JS, resolved by the import map in the layout. Never edit. |
+| `templates/lib/floating-ui/`, `templates/lib/vanilla-calendar-pro/` | Dependencies of Bootstrap's JS, resolved by the import map from `initBootstrap()` in `_func.php`. Never edit. |
 | `templates/lib/htmx/` | htmx 4.0.2 (`VERSION`). Never edit. Extensions come from the same npm package (`dist/ext/`). |
 | `templates/admin.php` | Admin controller. Admin-only hooks go above the `require`. |
 | `classes/HomePage.php`, `classes/BasicPagePage.php` | Custom Page classes. |
