@@ -77,7 +77,7 @@ Option lists are the choices of page-reference "select" fields, such as `link_ty
 
 | Template | Fields | Use |
 | --- | --- | --- |
-| `collection` | `title` | A container for records or menus |
+| `collection` | `title` | A container for records or menus, only under `system` or another `collection` |
 | `record` | `key`, `value` | Small key/value data and option list entries |
 | `menu` | `title` | A menu |
 | `menu-item` | `title`, `link_type`, `new_tab`, `link_page`, `link_url` | A menu item, nestable |

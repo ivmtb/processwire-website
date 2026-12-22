@@ -10,6 +10,9 @@ site/templates/components/
 │   ├── footer.php
 │   └── breadcrumbs.php
 ├── ui/          generic building blocks: button, dropdown, menu, card, input, badge, modal
+│   ├── button.php
+│   ├── form/    form.php, field.php (label, help and error around a control)
+│   └── input/   one file per input type: text, email, select, checkbox, ...
 ├── elements/    reusable content sections: faq, pricing, testimonials, cta, feature-grid
 └── home/        components only the home page uses
     └── hero.php
@@ -86,6 +89,34 @@ if (!count($items)) return;
 - **Escaping:** formatted field values are already safe. Escape plain strings from props with `$sanitizer->entities()`.
 - **Styles:** use Bootstrap classes first. Component-specific SCSS goes in a partial named after it (`_faq.scss`); see [Assets](assets.md).
 - **Ids:** don't use ids that the layout uses for regions. Make ids configurable through a prop when the component can appear twice on a page (see `global/navbar`'s `id` prop).
+
+## Forms, inputs and buttons
+
+`ui/form/form` builds a form from an array of fields. A field's `type` is the name of a file in `ui/input/`, and its other keys are the props of that component:
+
+```php
+<?= component('ui/form/form', [
+	'id' => 'contact',
+	'action' => '/actions/contact-form/',
+	'honeypot' => true,
+	'return' => $page->url,
+	'submit' => 'Send',
+	'fields' => [
+		['name' => 'name', 'label' => 'Name', 'required' => true, 'col' => 'md:col-6'],
+		['type' => 'email', 'name' => 'email', 'label' => 'Email', 'required' => true, 'col' => 'md:col-6'],
+		['type' => 'textarea', 'name' => 'message', 'label' => 'Message', 'required' => true],
+		['type' => 'captcha', 'name' => 'captcha'],
+	],
+]) ?>
+```
+
+- The CSRF token is added automatically for a post to `/actions/{name}/`. The honeypot is added only with `'honeypot' => true`.
+- Pass `values` and `errors` (both by field name) to show the form again after a failed submission.
+- Inputs and `ui/button` also work on their own: `component('ui/input/email', ['name' => 'email', 'label' => 'Email'])`.
+- For a captcha ("What is 3 + 5?"), add the field `['type' => 'captcha', 'name' => 'captcha']` and check it in the action: `if (!captchaIsValid()) $errors['captcha'] = 'Please solve the sum again.';`. Without that check it does nothing.
+- To add an input type, add a file to `ui/input/`. Use `inputAttributes()` and `htmlAttributes()` from `_func.php` for its attributes and `ui/form/field` for its label, help and error.
+
+All props are listed in the doc block of each component.
 
 ## Building from a design
 

@@ -60,7 +60,7 @@ Menu output (items are `MenuItemPage`, `classes/MenuItemPage.php`):
 
 | Template | Fields | Placement | Children |
 |---|---|---|---|
-| `collection` | `title` | anywhere | anything; named from `key`, else `title`, on first save |
+| `collection` | `title` | under `system` or `collection` only | anything; named from `key`, else `title`, on first save |
 | `record` | `key` (required), `value` (plain textarea, not entity-encoded) | under `collection` or `record` only | `record` |
 | `menu` | `title` | under `collection` | `menu-item` |
 | `menu-item` | `title`, `link_type`, `new_tab`, `link_page`, `link_url` | under `menu` or `menu-item` | `menu-item` |

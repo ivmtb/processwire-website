@@ -124,3 +124,103 @@ function initBootstrap(): string {
 	$json = json_encode(['imports' => $imports], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
 	return "<script type=\"importmap\">$json</script>";
 }
+
+/**
+ * Render an array as HTML attributes, with a leading space
+ *
+ * True renders the attribute without a value, null and false leave it out. Values are
+ * entity-encoded here, so pass them unencoded.
+ *
+ * ~~~~~
+ * <input<?= htmlAttributes(['type' => 'text', 'name' => 'city', 'required' => true]) ?>>
+ * // <input type="text" name="city" required>
+ * ~~~~~
+ *
+ * @param array $attributes
+ * @return string
+ * @throws WireException When an attribute name is invalid
+ *
+ */
+function htmlAttributes(array $attributes): string {
+	$out = '';
+	foreach ($attributes as $name => $value) {
+		if ($value === null || $value === false) continue;
+		if (!preg_match('{^[^\s"\'<>/=]+$}', (string) $name)) {
+			throw new WireException("Invalid attribute name: '$name'");
+		}
+		$out .= $value === true ? " $name" : " $name=\"" . wire()->sanitizer->entities((string) $value) . '"';
+	}
+	return $out;
+}
+
+/**
+ * Attributes shared by all form controls in components/ui/input/, from the component's props
+ *
+ * Reads name, id, required, disabled, help, error and attrs. The ids in aria-describedby
+ * are those of the help and error text that components/ui/form/field.php renders.
+ *
+ * @param array $props
+ * @return array Attributes for htmlAttributes()
+ *
+ */
+function inputAttributes(array $props): array {
+	$name = (string) ($props['name'] ?? '');
+	$id = (string) ($props['id'] ?? '');
+	if ($id === '') $id = 'field-' . trim(preg_replace('/[^a-zA-Z0-9_-]+/', '-', $name), '-');
+
+	$describedBy = [];
+	if (($props['help'] ?? '') !== '') $describedBy[] = "$id-help";
+	if (($props['error'] ?? '') !== '') $describedBy[] = "$id-error";
+
+	return array_merge([
+		'id' => $id,
+		'name' => $name,
+		'required' => !empty($props['required']),
+		'disabled' => !empty($props['disabled']),
+		'aria-invalid' => ($props['error'] ?? '') !== '' ? 'true' : null,
+		'aria-describedby' => $describedBy ? implode(' ', $describedBy) : null,
+	], $props['attrs'] ?? []);
+}
+
+/**
+ * Current captcha question for a field, e.g. '3 + 5'
+ *
+ * The answer is kept in the session, never in the markup. The question stays the same until
+ * captchaIsValid() checks it, so a form that is open in two tabs shows the same one.
+ *
+ * @param string $name Field name
+ * @return string
+ *
+ */
+function captchaQuestion(string $name = 'captcha'): string {
+	$session = wire()->session;
+	$numbers = $session->getFor('captcha', $name);
+	if (!is_array($numbers)) {
+		$numbers = [random_int(1, 9), random_int(1, 9)];
+		$session->setFor('captcha', $name, $numbers);
+	}
+	return implode(' + ', $numbers);
+}
+
+/**
+ * Check the posted answer to the captcha rendered by components/ui/input/captcha.php
+ *
+ * Each question can be checked once, right or wrong: the next render shows a new one. So
+ * call this once per request.
+ *
+ * ~~~~~
+ * // in an action
+ * if (!captchaIsValid()) $errors['captcha'] = 'Please solve the sum again.';
+ * ~~~~~
+ *
+ * @param string $name Field name
+ * @return bool
+ *
+ */
+function captchaIsValid(string $name = 'captcha'): bool {
+	$session = wire()->session;
+	$numbers = $session->getFor('captcha', $name);
+	$session->removeFor('captcha', $name);
+	$answer = wire()->input->post($name);
+	return is_array($numbers) && is_string($answer) && trim($answer) === (string) array_sum($numbers);
+}

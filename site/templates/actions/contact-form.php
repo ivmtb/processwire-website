@@ -12,9 +12,12 @@
  *   <input type="text" name="name" required>
  *   <input type="email" name="email" required>
  *   <textarea name="message" required></textarea>
+ *   <?= component('ui/input/captcha') ?>
  *   <button type="submit">Send</button>
  * </form>
  * ~~~~~
+ *
+ * The captcha is mandatory: a form without the "captcha" field is always rejected.
  *
  * Normal form posts are redirected back to the "return" URL with a flash message
  * ($session->message / $session->error). Requests sent with fetch() and the header
@@ -68,6 +71,8 @@ $errors = [];
 if($name === '') $errors['name'] = 'Please enter your name.';
 if($email === '') $errors['email'] = 'Please enter a valid email address.';
 if($message === '') $errors['message'] = 'Please enter a message.';
+
+if(!captchaIsValid()) $errors['captcha'] = 'Please solve the sum again.';
 
 if(count($errors)) {
 	return $respond(false, 'Please correct the errors below.', $errors);
