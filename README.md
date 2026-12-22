@@ -1,208 +1,103 @@
-# Welcome to ProcessWire 3.x 
+# ProcessWire website starter
 
-This document is in Markdown. An HTML formatted version of this document 
-can be read at: https://github.com/processwire/processwire/blob/master/README.md
+A starting point for client websites, built on [ProcessWire](https://processwire.com/) 3 with a SQLite database, Bootstrap 6 and Sass. One script sets up a new project on your computer, another packages the finished site so that it can be installed on a hosting server from the browser. No database server is needed.
 
+## Requirements
 
-## Table of Contents
+**Your computer**
 
-1. [About](#about-processwire)
-2. [Installation](#installing-processwire)
-3. [Upgrading](#upgrading-processwire)
-4. [Troubleshooting](https://processwire.com/docs/start/install/troubleshooting/)
-5. [Support](#support-and-links)
+- [DDEV](https://ddev.com/get-started/) and a running Docker
+- Git
 
+**The hosting server**
 
-## About ProcessWire
+- Apache or LiteSpeed with `.htaccess` and `mod_rewrite` turned on (nginx does not work)
+- PHP 8.1 or newer with `pdo_sqlite`, `gd`, `zip`, `mbstring`, `dom` and `fileinfo`
+- SQLite 3.35 or newer
 
-ProcessWire is a friendly and powerful open source CMS with an API that is a 
-joy to use at any scale. It is both a content management system (CMS) and 
-framework (CMF) built to save you time and work the way you do. With all custom 
-fields, a secure foundation, proven scalability and performance, ProcessWire 
-connects all of your content seamlessly, making your job fast, easy and fun.
+The installer checks the server before it installs anything.
 
-ProcessWire gives you more control over your fields, templates and markup than 
-other platforms, while ProcessWire’s API makes working with your content easy and 
-enjoyable. Managing and developing a site in ProcessWire is shockingly simple 
-compared to what you may be used to.
+## Install on your computer
 
-ProcessWire is widely trusted by web professionals for its exceptional consistency, 
-stability and security; revered by web developers for its API that saves time and 
-makes work fun; valued by web designers for its adaptability and flexibility with 
-modern website/application content management needs; and loved by clients for its 
-no-nonsense interface and ease-of-use in adding, updating and maintaining content. 
-New versions of ProcessWire are released just about every week on the
-development branch. 
-
-
-### Background
-
-ProcessWire is a timeless tool for web professionals that has always been 
-committed to the long term. It started in 2003, gained the name ProcessWire
-in 2006, and has been in active development as an open source project since 2010. 
-Now more than a decade later (2026), we’re just getting started, as ProcessWire 
-continues to grow and develop into the next 10 years and beyond. 
-
-While ProcessWire has been around for a long time, don’t feel bad if you haven’t 
-heard of it till today. We are fundamentally different from other projects in 
-that we don’t make a lot of noise, we’re not into promotion, we value quality 
-over quantity, sustainability over growth, and a friendly community over 
-popularity. ProcessWire is designed to be a silent partner, not easily 
-identified from the front-end of any website. We don’t aim to be big, we are 
-instead focused on being best-in-class. 
-
-Web developers find ProcessWire when the time is right, after they’ve tried 
-some other platforms. And once they start using ProcessWire, they tend to 
-stay. ProcessWire is addictive, easy to maintain for the long term, and doesn’t
-have the security and upgrade woes of other platforms. But don’t take our word 
-for it; unless your livelihood depends on some other platform, find out for 
-yourself. 
-
-
-### Community
-
-ProcessWire is more than just software, it is also a friendly community
-of web professionals dedicated to building great sites and applications, and 
-helping others do so too. 
-
-Please visit and join our 
-[friendly community](https://processwire.com/talk/)
-in the ProcessWire forums, subscribe to our
-[weekly newsletter](https://processwire.com/community/newsletter/subscribe/)
-for the latest ProcessWire news, check out our
-[website showcase](https://processwire.com/sites/)
-to see what others are building with ProcessWire.
-
-Weekly ProcessWire news is posted by Teppo Koivula on his site 
-[ProcessWire Weekly](https://weekly.pw). 
-Weekly core updates and related topics are posted by Ryan Cramer in the 
-ProcessWire support forum 
-[News and Announcements](https://processwire.com/talk/forum/7-news-amp-announcements/) 
-board. 
-
-### Learn more 
-
-* [ProcessWire website](https://processwire.com)
-* [About ProcessWire](https://processwire.com/about/)
-* [Support forums](https://processwire.com/talk/)
-* [Documentation](https://processwire.com/docs/)
-* [API reference](https://processwire.com/api/ref/)
-* [Downloads](https://processwire.com/download/)
-* [Modules/plugins](https://processwire.com/modules/)
-* [Showcase](https://processwire.com/sites/)
-
------------------------------------------------------------------
-
-## Installing ProcessWire
-
-ProcessWire can be installed from your web browser via http, or 
-it can be installed from the command line (CLI).
-
-### HTTP instalation
-Extract the ProcessWire files to an http accessible location and
-load the URL in your web browser. This will start the installer. Complete the
-installation promptly after uploading the files. The installer's `noindex`
-directive only asks search engines not to index it; it does not prevent other
-visitors from accessing an incomplete installation.
-
-### CLI installation
-Extract or place the ProcessWire files in a directory. Change to the directory
-and type: 
+```bash
+git clone git@github.com:ivmtb/processwire-website.git my-client
+cd my-client
+./setup.sh
 ```
-php install.php
+
+Choose the folder name with care: it becomes the project name and the address. The script asks for an admin password and does the rest. When it is done:
+
+- Website: `https://my-client.ddev.site/`
+- Admin: `https://my-client.ddev.site/admin/`, user name `admin`
+
+The script also replaces the starter's git history with a new repository and removes the setup files. Connect it to a **private** repository, because `site/config.php` contains the project's secret salts:
+
+```bash
+git remote add origin <new repository>
+git push -u origin main
 ```
-Note that to use CLI installation `php` must be in your path. If it 
-isn’t, then you will either have to add it to your path, or type in path to it, 
-like this: 
+
+The database and uploaded files are not in git. Back up `site/assets/database/` and `site/assets/files/` separately.
+
+## Install on a hosting server
+
+### 1. Create the package
+
+Finish the site on your computer, then run this in the project folder while DDEV is running:
+
+```bash
+./package.sh
 ```
-/path/to/php install.php
-```
-After starting the CLI installer, it will provide further instructions. 
 
-### More details
-See our [Installation Guide](https://processwire.com/docs/start/install/new/) for more 
-details and instructions. If you run into any trouble, please see our 
-[Troubleshooting Guide](https://processwire.com/docs/start/install/troubleshooting/). 
+It creates two files in `.package/build/`:
 
---------
+- `site.zip`: the whole site with its database and uploads, encrypted
+- `install.php`: the installer
 
-## Upgrading ProcessWire
+It also prints an **install link** that ends with the install code. Copy it now, because the code is not saved anywhere. If you lose it, run `./package.sh` again and use the new files.
 
-Upgrading is easy and usually just a matter of replacing your `/wire/` directory
-with the one from the new version. But to be safe, before proceeding with any version upgrade, please see the
-[Upgrading ProcessWire](https://processwire.com/docs/start/install/upgrade/)
-guide and perhaps keep it open during your upgrade in case you need to refer back to it. 
+### 2. Prepare the hosting
 
-When upgrading from one 3.x version to another, please use the 
-[general upgrade process](https://processwire.com/docs/start/install/upgrade/#general-upgrade-process).
-This consists primarily of making sure you've got everything backed up and then just 
-replacing your `/wire/` directory with the one from the newer version.
+In the control panel of the hosting:
 
-### Version-specific upgrade notes
+1. Point the domain to the server and turn on its SSL certificate.
+2. Choose PHP 8.1 or newer.
+3. Open the web root of the domain, often called `public_html`. If another website is in it, back it up and remove it. The installer stops when it finds `index.php`, `wire` or `site`.
 
-- If using PHP 8.4+, you might want to replace your /index.php file with a copy from the new version to avoid an unnecessary PHP notification in debug mode. 
+### 3. Upload the two files
 
-- If you are upgrading from a 3.x version prior to 3.0.135 then please also follow 
-  [these instructions](https://processwire.com/docs/start/install/upgrade/from-3.x/). 
+Upload `site.zip` and `install.php` to the web root with the file manager of the hosting or with SFTP. **Don't unzip `site.zip`**, the installer does that. With FTP, set the transfer type to "binary".
 
-- If you are upgrading from any 2.x version then please see 
-  [upgrading from ProcessWire 2.x](https://processwire.com/docs/start/install/upgrade/from-2.x/).
+### 4. Run the installer
 
-- If you run into any trouble upgrading, please see our 
-  [troubleshooting upgrades guide](https://processwire.com/docs/start/install/troubleshooting/#troubleshooting-upgrades).
+1. Put the real domain in the install link and open it: `https://example.com/install.php#<install code>`
+2. Enter a new password for the user `admin`, twice.
+3. Click **Install website** and keep the page open until it says that the website is installed.
 
+If something is missing on the server, the page says what to change. Nothing stays installed when a step fails, so you can fix it and try again.
 
-### Pro module version upgrade notes (if applicable)
+### 5. Check the result
 
-- [FormBuilder](https://processwire.com/store/form-builder/)
-  version 0.5.5 or newer recommended.
-- [ListerPro](https://processwire.com/store/lister-pro/)
-  version 1.1.6 or newer recommended. 
-- [ProFields](https://processwire.com/store/pro-fields/)
-  the latest versions of all ProFields (10 modules) are recommended.
-- [LoginRegisterPro](https://processwire.com/store/login-register-pro/)
-  version 8 or newer recommended.   
-- [ProCache](https://processwire.com/store/pro-cache/)
-  version 4.0.5 or newer recommended. After upgrading, go to your ProCache 
-  settings in the admin (Setup > ProCache) and see if it suggests any 
-  modifications to your .htaccess file.
- 
-- For all other Pro modules not mentioned above we recommend using the 
-  latest available versions when possible.
+- Open the website and log in at `https://example.com/admin/`.
+- Make sure that `install.php` and `site.zip` are gone. The installer deletes them, or asks you to do it.
+- If the site has more domains, add them to `httpHosts` in `site/config.prod.php` on the server.
 
-## Debug Mode
+Debug mode is off on the server.
 
-Debug mode causes all errors to be reported to the screen. This can be
-helpful during development or troubleshooting. When in the admin, it also
-enables a “Debug” link (see footer) for reporting of extra information in a 
-panel. Debug mode is not intended for live or production sites, as the 
-information reported is for the developer only. Do not leave debug mode 
-on for any live/production sites, as it could be a security concern. However, 
-we think you'll find it very handy during development or when resolving issues. 
+### If the client installs it
 
-1. Edit this file: `/site/config.php`
-2. Find this line: `$config->debug = false;` 
-3. Change the `false` to `true` like below, and save. 
+Send them `site.zip` and `install.php`, and the install link in a separate message with their domain filled in. They follow steps 2 to 5.
 
-```
-$config->debug = true; 
-```
-This can be found near the bottom of the file, or you can add it if not
-already there. It will make PHP and ProcessWire report all errors, warnings,
-notices, etc. Of course, you'll want to set it back to false once you've 
-resolved any issues. 
+### Later updates
 
+The installer is only for the first installation and never overwrites a website. To update a live site, upload the changed code by hand. Leave `site/assets/` and `site/config.prod.php` on the server alone: they contain the client's content and the server's settings.
 
-## Support and Links
+## Documentation
 
-* [ProcessWire Support Forums](https://processwire.com/talk/)
-* [ProcessWire Weekly News](https://weekly.pw/)
-* [Sites running ProcessWire](https://processwire.com/sites/)
-* [Subscribe to ProcessWire Weekly email](https://processwire.com/community/newsletter/subscribe/)
-* [Submit your site to our directory](https://processwire.com/sites/submit/)
-* [Contact ProcessWire developer](https://processwire.com/contact/)
-* [Report issue](https://github.com/processwire/processwire-issues/issues)
+- [Packaging and installer](docs/package.md): what is in the package, how to test the installer
+- [Site documentation](docs/README.md): layouts, components, styles, forms and menus
+- [ProcessWire documentation](https://processwire.com/docs/)
 
-------
+## License
 
-Copyright 2026 by Ryan Cramer / Ryan Cramer Design, LLC
+ProcessWire is licensed under the [MPL 2.0](LICENSE.TXT), with some parts under the MIT license.
