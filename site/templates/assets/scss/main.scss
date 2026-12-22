@@ -13,7 +13,14 @@
 // Custom properties are prefixed after compiling: write var(--gap) here, it becomes
 // var(--bs-gap) in the CSS. In markup, use the prefixed name.
 
+@use "fonts";
 @use "bootstrap/scss/bootstrap";
+
+// Default font: Inter (_fonts.scss), with system fonts until it has loaded
+:root,
+:host {
+  --body-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
 
 // Light mode only: Bootstrap follows the OS preference (color-scheme: light dark), which
 // makes every light-dark() token turn dark. Pin it to light, including the shadow

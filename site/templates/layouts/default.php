@@ -13,6 +13,7 @@ namespace ProcessWire;
 <head id="html-head">
   <?= component('global/meta', is_array($page->metaTags) ? $page->metaTags : []) ?>
 
+  <link rel="preload" href="<?= $config->urls->templates ?>assets/fonts/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?= $sass->compile('assets/scss/main.scss', 'assets/css/main.css') ?>">
   <script type="module" src="<?= $config->versionUrl($config->urls->templates . 'lib/bootstrap/js/bootstrap.bundle.min.js', true) ?>"></script>
   <script defer src="<?= $config->versionUrl($config->urls->templates . 'lib/htmx/htmx.min.js', true) ?>"></script>
